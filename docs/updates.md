@@ -24,3 +24,19 @@ Sparkle 从 `updates` 分支读取 `appcast.xml`，与本机版本比较。确�
 2. 运行 `bash release.sh` 测试、构建通用应用并生成已签名的 ZIP 和 appcast.xml。核对输出目录中的内容。
 3. 运行 `bash release.sh --publish` 重新测试、构建并校验更新包签名，然后一次性推送 main、版本标签和 updates 分支。origin 应指向 micate/pino。旧压缩包必须保留，以便缓存中的更新列表仍能下载对应版本。
 4. 用旧版的「检查更新…」验证提示、安装与重启。GitHub 原始文件可能有几分钟缓存。
+
+## 最新版下载和官网
+
+README 和[项目主页](https://micate.github.io/pino/)统一使用[最新版下载地址](https://raw.githubusercontent.com/micate/pino/updates/Pino.zip)。发布脚本把通过签名校验的 ZIP 同时保存为 Pino.zip，随 appcast 一起推送。Sparkle 继续使用带版本号的 ZIP。发布后比对两个公开下载文件和发布包的 SHA-256。
+
+官网从 gh-pages 分支根目录部署。main 上的 docs 有变化时，先确认差异只包含预期改动，再执行以下命令。保留 docs/.nojekyll，不要强制推送。
+
+```bash
+git fetch origin
+git diff origin/gh-pages HEAD:docs
+# 确认差异后执行
+site=$(git commit-tree HEAD:docs -p origin/gh-pages -m "Publish Pino website from main@$(git rev-parse --short HEAD)")
+git push origin "$site:refs/heads/gh-pages"
+```
+
+等待 Pages 部署完成，检查官网首屏和页尾的下载按钮，以及仓库 About 的主页链接。

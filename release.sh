@@ -6,6 +6,13 @@ version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
 build=$(plutil -extract CFBundleVersion raw Info.plist)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[1-9][0-9]*$ ]]
 notes="release-notes/$version.html"
+latest=https://raw.githubusercontent.com/micate/pino/updates/Pino.zip
+for page in README.md docs/index.html; do
+    if ! grep -Fq "$latest" "$page" || grep -Eq 'Pino-[0-9.]+\.zip' "$page"; then
+        echo "$page 请统一使用 $latest 下载最新版" >&2
+        exit 1
+    fi
+done
 [[ -s "$notes" ]] || { echo "请先填写 $notes" >&2; exit 1; }
 swift test
 bash build.sh --universal
@@ -44,7 +51,8 @@ else
     git -C "$repo" remote add origin "$remote"
 fi
 cp "$feed" "$out/$archive" "$repo/"
-git -C "$repo" add appcast.xml "$archive"
+cp "$out/$archive" "$repo/Pino.zip"
+git -C "$repo" add appcast.xml "$archive" Pino.zip
 git -C "$repo" -c user.name="$(git config user.name)" -c user.email="$(git config user.email)" commit -m "Publish Pino $version ($build)"
 git fetch "$repo" refs/heads/updates
 git push --atomic origin HEAD:refs/heads/main HEAD:refs/tags/v"$version" FETCH_HEAD:refs/heads/updates
