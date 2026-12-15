@@ -1,0 +1,14 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Pino</title>
+        <item>
+            <title>0.2.0</title>
+            <pubDate>Tue, 15 Dec 2026 14:50:19 +0800</pubDate>
+            <sparkle:version>2</sparkle:version>
+            <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.2.0.zip" length="3173650" type="application/octet-stream" sparkle:edSignature="BQYEj+LjO87kAl2GVE4/E5Rj2gvuF0LumLJqhtysHbxPkKafQo7sQS4G46ujR46EwdcXYVjD4Ax+Bb7JXkneCA=="/>
+        </item>
+    </channel>
+</rss>
