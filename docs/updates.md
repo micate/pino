@@ -36,7 +36,7 @@ git fetch origin
 git diff origin/gh-pages HEAD:docs
 # 确认差异后执行
 site=$(git commit-tree HEAD:docs -p origin/gh-pages -m "Publish Pino website from main@$(git rev-parse --short HEAD)")
-git push origin "$site:refs/heads/gh-pages"
+git push origin "${site}:refs/heads/gh-pages"
 ```
 
 等待 Pages 部署完成，检查官网首屏和页尾的下载按钮，以及仓库 About 的主页链接。
