@@ -401,6 +401,15 @@ struct Preferences:View {
     enum Page:String,CaseIterable {
         case general = "通用"
         case agents = "Agent"
+        case updates = "更新"
+
+        var symbol: String {
+            switch self {
+            case .general: "gearshape"
+            case .agents: "cpu"
+            case .updates: "arrow.triangle.2.circlepath"
+            }
+        }
     }
     let page:Page
     let updates:AppUpdates?
@@ -415,9 +424,17 @@ struct Preferences:View {
                 } footer: {
                     Text("右键点击刘海，或在展开时按 ⌘, 打开设置。")
                 }
+            case .updates:
                 if let updates {
-                    Section("软件更新") {
+                    Section {
+                        if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                            LabeledContent("当前版本", value: version)
+                        }
                         UpdateOptions(updates: updates)
+                    } header: {
+                        Text("软件更新")
+                    } footer: {
+                        Text("开启自动更新后，Pino 会在后台下载新版本，并在退出时安装。")
                     }
                 }
             case .agents:

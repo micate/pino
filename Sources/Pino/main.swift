@@ -211,10 +211,11 @@ final class Application:NSObject, NSApplicationDelegate, NSWindowDelegate {
             tabs.tabStyle = .toolbar
             tabs.canPropagateSelectedChildViewControllerTitle = false
             for page in Preferences.Page.allCases {
+                if page == .updates && updates == nil { continue }
                 let view = Preferences(store:store,page:page,updates:updates).onExitCommand{[weak self] in self?.preferences?.close()}
                 let item = NSTabViewItem(viewController:NSHostingController(rootView:view))
                 item.label = page.rawValue
-                item.image = NSImage(systemSymbolName:page == .general ? "gearshape" : "cpu",accessibilityDescription:page.rawValue)
+                item.image = NSImage(systemSymbolName:page.symbol,accessibilityDescription:page.rawValue)
                 tabs.addTabViewItem(item)
             }
             let win = window("设置",tabs)
