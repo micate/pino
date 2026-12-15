@@ -20,11 +20,11 @@ task_started 表示运行，request_user_input 函数调用表示等待，匹配
 
 - [Claude Code](https://code.claude.com/docs/en/hooks) 使用 ~/.claude/settings.json。提交、请求权限、工具返回、停止对应不同状态。点击可复制 claude --resume 命令，在对应项目终端恢复。
 - [Cursor](https://cursor.com/docs/agent/hooks) 使用 ~/.cursor/hooks.json。提交后运行，仅 stop 的 completed 才进入右侧。点击可复制会话 ID。
-- [Qoder](https://docs.qoder.com/extensions/hooks) 使用 ~/.qoder/settings.json。PermissionRequest 表示等待，PostToolUse 或 PostToolUseFailure 恢复运行。不同 Qoder 客户端只有在实际加载这份配置时才会出现。
-- 千问办公 2.6.0 优先只读 ~/.qwenworkcn/.harness/flash-cli/qwenwork/qwenwork.db，点「断开」停止读取，不修改千问办公配置。仅查看近一周最多 64 个未归档主会话的最新消息状态、时间与标识，不提取正文和标题。正常 stop 且有完成时间才报完成。暂不能判断授权等待。私有库结构变化可能影响识别。没有此库时保留实验性本地命令 Hook，需客户端支持；[企业 HTTP Hook](https://docs.qwenwork.cn/desktop/hooks) 不适用。
+- [Qoder](https://docs.qoder.com/extensions/hooks) 使用 ~/.qoder/settings.json。PermissionRequest 表示等待，PostToolUse 或 PostToolUseFailure 恢复运行。不同 Qoder 客户端只有在实际加载这份配置时才会出现。Pino 按会话 ID 只读查询 Qoder 桌面端的会话标题，匹配不到时显示 ID 前 8 位。
+- 千问办公 2.6.0 优先只读 ~/.qwenworkcn/.harness/flash-cli/qwenwork/qwenwork.db，点「断开」停止读取，不修改千问办公配置。仅查看近一周最多 64 个未归档主会话的标题及最新消息的状态、时间与标识，不提取消息正文。标题为空时显示会话 ID 后 8 位。正常 stop 且有完成时间才报完成。暂不能判断授权等待。私有库结构变化可能影响识别。没有此库时保留实验性本地命令 Hook，需客户端支持；[企业 HTTP Hook](https://docs.qwenwork.cn/desktop/hooks) 不适用。
 - [GitHub Copilot](https://code.visualstudio.com/docs/agent-customization/hooks) 使用 ~/.copilot/hooks/pino.json，CLI 和 VS Code 共用。自定义 COPILOT_HOME 时按实际目录保存，配置检查仅查默认路径。
 - [Antigravity](https://antigravity.google/docs/hooks/) 将顶层 pino 项合并到 ~/.gemini/config/hooks.json。只对已完全空闲且结束原因为 NO_TOOL_CALL 或 TERMINAL_STEP_TYPE 的任务报完成。[Gemini CLI](https://geminicli.com/docs/hooks/reference/) 单独使用 ~/.gemini/settings.json。
-- [Pi](https://docs.pi.dev/latest/extensions) 将「复制扩展」内容保存为 ~/.pi/agent/extensions/pino.ts，重新加载扩展。要求支持 agent_before_settle 与 agent_settled 的版本。扩展仅转发状态，UI 等待只覆盖扩展触发的阻塞提示。
+- [Pi](https://docs.pi.dev/latest/extensions) 将「复制扩展」内容保存为 ~/.pi/agent/extensions/pino.ts，重新加载扩展。要求支持 agent_before_settle 与 agent_settled 的版本。新版扩展随状态事件发送会话名，名称会保存在本地事件文件中。未命名时显示 ID 前 8 位。旧版扩展需要更新并重新加载。UI 等待只覆盖扩展触发的阻塞提示。
 
 手工接入可在更多菜单复制配置。把每个事件的数组元素追加到同名数组，缺少的事件才新建。不要覆盖整个 settings.json。旧版无来源的 --hook 仅兼容 Cursor 和 Claude Code。
 
