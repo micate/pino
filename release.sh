@@ -8,7 +8,8 @@ build=$(plutil -extract CFBundleVersion raw Info.plist)
 swift test
 bash build.sh --universal
 app=dist/release/Pino.app
-lipo "$app/Contents/MacOS/Pino" -verify_arch arm64 x86_64
+archs=$(lipo -archs "$app/Contents/MacOS/Pino")
+[[ " $archs " == *" arm64 "* && " $archs " == *" x86_64 "* ]]
 tools=.build/artifacts/sparkle/Sparkle/bin
 [[ "$("$tools/generate_keys" --account dev.micate.Pino -p)" == "$(plutil -extract SUPublicEDKey raw Info.plist)" ]] || {
     echo "签名密钥与应用公钥不匹配" >&2
