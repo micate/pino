@@ -27,6 +27,11 @@ enum Phase: String, Codable, CaseIterable {
 }
 
 struct Activity: Identifiable, Codable, Equatable {
+    static func displayTitle(_ raw:String?) -> String? {
+        raw?.trimmingCharacters(in:.whitespacesAndNewlines)
+            .split(whereSeparator: \.isNewline).first.map { String($0.prefix(100)) }
+    }
+
     let agent: Agent
     let thread: String
     var title: String

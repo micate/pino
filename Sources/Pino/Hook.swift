@@ -108,7 +108,8 @@ enum Hook {
         default: break
         }
         let phase:Phase = kind == .completed ? .done : pending.isEmpty ? .running : .waiting
-        let row = Activity(agent:agent,thread:id,title:agent.rawValue+" · "+String(id.prefix(8)),
+        let title = agent == .pi ? Activity.displayTitle(e["title"] as? String) : nil
+        let row = Activity(agent:agent,thread:id,title:title ?? (agent.rawValue+" · "+String(id.prefix(8))),
                            project:project.isEmpty ? old?.project ?? "" : project,phase:phase,date:Date(),
                            turn:turn ?? (kind == .started ? nil : old?.turn),sequence:seq,requests:pending)
         try JSONEncoder().encode(row).write(to:path,options:.atomic)

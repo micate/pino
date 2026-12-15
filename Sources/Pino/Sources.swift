@@ -98,6 +98,7 @@ extension Hook {
               function send(ctx, kind) {
                 if (!turn) return;
                 const input = JSON.stringify({v:1, source:"pi", session:ctx.sessionManager.getSessionId(),
+                  title:ctx.sessionManager.getSessionName?.() ?? "",
                   turn, seq:++seq, kind, project:ctx.cwd.split("/").pop()});
                 spawnSync(\(quoted), ["--event"], {input, timeout:1500});
               }

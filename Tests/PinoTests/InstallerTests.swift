@@ -13,16 +13,22 @@ final class InstallerTests:XCTestCase {
         defer {sqlite3_close(db)}
         func sql(_ s:String){XCTAssertEqual(sqlite3_exec(db,s,nil,nil,nil),SQLITE_OK)}
         let now = Date(timeIntervalSince1970:1000000)
-        sql("CREATE TABLE session(id,parent_id,time_archived,time_updated); CREATE TABLE message(id,session_id,time_created,data)")
-        sql("INSERT INTO session VALUES('s',null,null,1000000000),('child','s',null,1000000000)")
+        sql("CREATE TABLE session(id,parent_id,time_archived,time_updated,title); CREATE TABLE message(id,session_id,time_created,data)")
+        sql("INSERT INTO session VALUES('s',null,null,1000000000,null),('child','s',null,1000000000,'子任务')")
         sql(#"INSERT INTO message VALUES('a','s',999999999,'{"role":"user"}'),('b','child',999999999,'{"role":"user"}')"#)
         func rows() throws -> [Activity] {try QwenSessions.read(file,now:now)}
         XCTAssertEqual(try rows().map(\.phase),[.running])
+        XCTAssertEqual(try rows().first?.title,"千问办公 · s")
+        sql("UPDATE session SET title='   ' WHERE id='s'")
+        XCTAssertEqual(try rows().first?.title,"千问办公 · s")
+        sql("UPDATE session SET title='  整理周报\n第二行' WHERE id='s'")
+        XCTAssertEqual(try rows().first?.title,"整理周报")
         sql(#"INSERT INTO message VALUES('c','s',1000000000,'{"role":"assistant","finish":"tool-calls"}')"#)
         XCTAssertEqual(try rows().first?.phase,.running)
         sql(#"UPDATE message SET data='{"role":"assistant","finish":"stop","time":{"completed":1000000000}}' WHERE id='c'"#)
         XCTAssertEqual(try rows().first?.phase,.done)
         XCTAssertEqual(try rows().first?.turn,"c")
+        XCTAssertEqual(try rows().first?.title,"整理周报")
         sql(#"UPDATE message SET data='{"role":"assistant","error":{"name":"aborted"}}' WHERE id='c'"#)
         XCTAssertTrue(try rows().isEmpty)
     }

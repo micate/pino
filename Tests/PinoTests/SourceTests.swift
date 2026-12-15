@@ -81,6 +81,14 @@ final class SourceTests:XCTestCase {
         try send(.gemini,"AfterAgent")
         XCTAssertEqual(row(.gemini)?.phase,.done)
     }
+    func testPiTitle() throws {
+        for (index,title) in ["","整理周报","新标题"," "].enumerated() {
+            let event:[String:Any] = ["v":1,"source":"pi","session":"same","turn":"t","seq":index+1,
+                                     "kind":["started","waiting","resolved","completed"][index],"title":title]
+            try Hook.receive(JSONSerialization.data(withJSONObject:event),generic:true,at:dir)
+            XCTAssertEqual(row(.pi)?.title,["Pi · same","整理周报","新标题","Pi · same"][index])
+        }
+    }
     func testGenericSequence() throws {
         func emit(_ turn:String,_ seq:Int,_ kind:String,_ request:String = "r") throws {
             let event:[String:Any] = ["v":1,"source":"custom","session":"s","turn":turn,"kind":kind,"request":request,"seq":seq]

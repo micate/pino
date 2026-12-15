@@ -17,6 +17,21 @@ final class ReadReceiptTests:XCTestCase {
     func item(_ agent:Agent) -> Activity {
         Activity(agent:agent,thread:"s",title:"",project:"",phase:.done,date:date,turn:"a")
     }
+    func testQoderTitles() throws {
+        let path = "com.qoder.app.stable/main.sqlite"
+        try sql(path,"CREATE TABLE chat_sessions(session_id,title); INSERT INTO chat_sessions VALUES('s','整理周报')")
+        var a = item(.qoder)
+        a.title = "Qoder · s"
+        func title() -> String? {ReadReceipts.filter([a],support:home).first?.title}
+        for phase in [Phase.running,.waiting,.done] {
+            a.phase = phase
+            XCTAssertEqual(title(),"整理周报")
+        }
+        try sql(path,"UPDATE chat_sessions SET title=' '")
+        XCTAssertEqual(title(),a.title)
+        try sql(path,"DELETE FROM chat_sessions")
+        XCTAssertEqual(title(),a.title)
+    }
     func testQoder() throws {
         let path = "com.qoder.app.stable/main.sqlite"
         let a = item(.qoder)

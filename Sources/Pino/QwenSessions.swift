@@ -11,15 +11,15 @@ enum QwenSessions {
         defer {sqlite3_close(db)}
         guard sqlite3_open_v2(url.path,&db,SQLITE_OPEN_READONLY,nil) == SQLITE_OK else {throw CocoaError(.fileReadUnknown)}
         sqlite3_busy_timeout(db,250)
-        // Only project lifecycle metadata. Never select messages, titles or parts.
+        // Read the session title and lifecycle metadata only, never message bodies.
         let sql = """
         WITH recent AS (
-          SELECT id FROM session WHERE parent_id IS NULL AND time_archived IS NULL
+          SELECT id,title FROM session WHERE parent_id IS NULL AND time_archived IS NULL
           AND time_updated >= ? ORDER BY time_updated DESC LIMIT 64
         )
         SELECT s.id,m.id,m.time_created,json_extract(m.data,'$.role'),
                json_extract(m.data,'$.finish'),json_extract(m.data,'$.time.completed'),
-               json_type(m.data,'$.error') IS NOT NULL
+               json_type(m.data,'$.error') IS NOT NULL,s.title
         FROM recent s JOIN message m ON m.rowid=(
             SELECT rowid FROM message WHERE session_id=s.id ORDER BY time_created DESC,rowid DESC LIMIT 1
         )
@@ -43,7 +43,8 @@ enum QwenSessions {
             guard done || finish == "tool-calls" || (finish.isEmpty && completed == 0) else {continue}
             let date = Date(timeIntervalSince1970:Double(done ? completed : sqlite3_column_int64(stmt,2))/1000)
             guard now.timeIntervalSince(date) < (done ? 604800 : 21600) else {continue}
-            rows.append(Activity(agent:.qwenWork,thread:id,title:"千问办公 · " + id.suffix(8),
+            let title = Activity.displayTitle(value(7))
+            rows.append(Activity(agent:.qwenWork,thread:id,title:title ?? ("千问办公 · " + id.suffix(8)),
                                  project:"本机会话",phase:done ? .done:.running,date:date,turn:value(1)))
         }
     }

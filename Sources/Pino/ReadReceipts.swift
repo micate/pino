@@ -26,12 +26,13 @@ enum ReadReceipts {
     static func filter(_ rows:[Activity], support:URL = FileManager.default.homeDirectoryForCurrentUser
                        .appendingPathComponent("Library/Application Support"), now:Date = Date()) -> [Activity] {
         var result = rows
-        for agent in [Agent.qoder,.qwenWork] where rows.contains(where:{$0.agent == agent && $0.phase == .done}) {
+        for agent in [Agent.qoder,.qwenWork] where rows.contains(where:{$0.agent == agent && (agent == .qoder || $0.phase == .done)}) {
             let path = agent == .qoder ? "com.qoder.app.stable/main.sqlite":"QwenWorkCN/data/agents.db"
             var db:OpaquePointer?, stmt:OpaquePointer?
             defer {sqlite3_finalize(stmt); sqlite3_close(db)}
-            guard sqlite3_open_v2(support.appendingPathComponent(path).path,&db,SQLITE_OPEN_READONLY,nil) == SQLITE_OK,
-                  sqlite3_prepare_v2(db,agent == .qoder ? qoder:qwen,-1,&stmt,nil) == SQLITE_OK else {continue}
+            guard sqlite3_open_v2(support.appendingPathComponent(path).path,&db,SQLITE_OPEN_READONLY,nil) == SQLITE_OK else {continue}
+            if agent == .qoder { loadQoderTitles(&result,db:db) }
+            guard sqlite3_prepare_v2(db,agent == .qoder ? qoder:qwen,-1,&stmt,nil) == SQLITE_OK else {continue}
             result.removeAll { row in
                 guard row.agent == agent, row.phase == .done else {return false}
                 sqlite3_reset(stmt)
@@ -51,6 +52,19 @@ enum ReadReceipts {
             }
         }
         return result
+    }
+
+    private static func loadQoderTitles(_ rows:inout [Activity],db:OpaquePointer?) {
+        var stmt:OpaquePointer?
+        defer {sqlite3_finalize(stmt)}
+        guard sqlite3_prepare_v2(db,"SELECT title FROM chat_sessions WHERE session_id=?",-1,&stmt,nil) == SQLITE_OK else {return}
+        for i in rows.indices where rows[i].agent == .qoder {
+            sqlite3_reset(stmt)
+            guard sqlite3_bind_text(stmt,1,rows[i].thread,-1,unsafeBitCast(-1,to:sqlite3_destructor_type.self)) == SQLITE_OK,
+                  sqlite3_step(stmt) == SQLITE_ROW, let raw = sqlite3_column_text(stmt,0),
+                  let title = Activity.displayTitle(String(cString:raw)) else {continue}
+            rows[i].title = title
+        }
     }
 }
 
