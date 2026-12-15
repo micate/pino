@@ -1,4 +1,5 @@
 import AppKit
+import Sparkle
 import Carbon.HIToolbox
 import SwiftUI
 
@@ -22,6 +23,28 @@ final class NotchPanel:NSPanel {
 }
 
 final class Application:NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private lazy var updates = SPUStandardUpdaterController(
+        startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+
+    @objc private func toggleChecks(_ sender: NSMenuItem) {
+        let updater = updates.updater
+        updater.automaticallyChecksForUpdates.toggle()
+        sender.state = updater.automaticallyChecksForUpdates ? .on : .off
+        if !updater.automaticallyChecksForUpdates {
+            updater.automaticallyDownloadsUpdates = false
+            downloads.state = .off
+        }
+    }
+
+    private let checks = NSMenuItem(title: "每天检查更新", action: #selector(toggleChecks), keyEquivalent: "")
+    private let downloads = NSMenuItem(title: "自动下载并安装更新", action: #selector(toggleDownloads), keyEquivalent: "")
+
+    @objc private func toggleDownloads(_ sender: NSMenuItem) {
+        let updater = updates.updater
+        if !updater.automaticallyChecksForUpdates { toggleChecks(checks) }
+        updater.automaticallyDownloadsUpdates.toggle()
+        sender.state = updater.automaticallyDownloadsUpdates ? .on : .off
+    }
     let store = Store()
     let panel = NotchPanel(contentRect:.zero,styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
     var host:NSHostingView<Island>?
@@ -83,6 +106,16 @@ final class Application:NSObject, NSApplicationDelegate, NSWindowDelegate {
         add("设置…",#selector(settings),",")
         menu.addItem(.separator())
         add("关于 Pino",#selector(about))
+        if Bundle.main.bundleURL.pathExtension == "app" {
+            menu.addItem(withTitle: "检查更新…", action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)), keyEquivalent: "").target = updates
+            checks.state = updates.updater.automaticallyChecksForUpdates ? .on : .off
+            downloads.state = updates.updater.automaticallyDownloadsUpdates ? .on : .off
+            for option in [checks, downloads] {
+                option.target = self
+                menu.addItem(option)
+            }
+            menu.addItem(.separator())
+        }
         add("退出 Pino",#selector(quit),"q")
         item.menu = menu
 
