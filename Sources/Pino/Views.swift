@@ -403,6 +403,7 @@ struct Preferences:View {
         case agents = "Agent"
     }
     let page:Page
+    let updates:AppUpdates?
     var body:some View {
         Form {
             switch page {
@@ -413,6 +414,11 @@ struct Preferences:View {
                     Toggle("隐藏任务标题和项目名",isOn:$store.privacy)
                 } footer: {
                     Text("右键点击刘海，或在展开时按 ⌘, 打开设置。")
+                }
+                if let updates {
+                    Section("软件更新") {
+                        UpdateOptions(updates: updates)
+                    }
                 }
             case .agents:
                 Section {
