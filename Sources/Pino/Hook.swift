@@ -111,7 +111,8 @@ enum Hook {
         let title = agent == .pi ? Activity.displayTitle(e["title"] as? String) : nil
         let row = Activity(agent:agent,thread:id,title:title ?? (agent.rawValue+" · "+String(id.prefix(8))),
                            project:project.isEmpty ? old?.project ?? "" : project,phase:phase,date:Date(),
-                           turn:turn ?? (kind == .started ? nil : old?.turn),sequence:seq,requests:pending)
+                           turn:turn ?? (kind == .started ? nil : old?.turn),sequence:seq,requests:pending,
+                           hostBundleID:TaskHost.detect() ?? (kind == .started ? nil : old?.hostBundleID))
         try JSONEncoder().encode(row).write(to:path,options:.atomic)
         try fm.setAttributes([.posixPermissions:0o600],ofItemAtPath:path.path)
     }

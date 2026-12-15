@@ -2,6 +2,27 @@ import Foundation
 import SQLite3
 
 enum ReadReceipts {
+    private static let qoderPath = "com.qoder.app.stable/main.sqlite"
+
+    static func qoderLink(_ row:Activity, support:URL = FileManager.default.homeDirectoryForCurrentUser
+                          .appendingPathComponent("Library/Application Support")) -> URL? {
+        guard row.agent == .qoder, (1...128).contains(row.thread.utf8.count),
+              row.thread.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") })
+        else {return nil}
+        var db:OpaquePointer?, stmt:OpaquePointer?
+        defer {sqlite3_finalize(stmt); sqlite3_close(db)}
+        // The desktop router rejects automation runs, even when they have a title.
+        let sql = """
+            SELECT 1 FROM chat_sessions WHERE session_id=? AND session_kind='standard'
+            AND execution_kind='local' AND archived=0 AND deleted_at IS NULL
+            """
+        guard sqlite3_open_v2(support.appendingPathComponent(qoderPath).path,&db,SQLITE_OPEN_READONLY,nil) == SQLITE_OK,
+              sqlite3_prepare_v2(db,sql,-1,&stmt,nil) == SQLITE_OK,
+              sqlite3_bind_text(stmt,1,row.thread,-1,unsafeBitCast(-1,to:sqlite3_destructor_type.self)) == SQLITE_OK,
+              sqlite3_step(stmt) == SQLITE_ROW else {return nil}
+        return URL(string:"qoder://chat/open?sessionId=" + row.thread)
+    }
+
     // Only correlate the newest reply. An older read turn must not hide a new one.
     private static let qoder = """
         SELECT s.unread,m.role,m.status,m.updated_at
@@ -27,7 +48,7 @@ enum ReadReceipts {
                        .appendingPathComponent("Library/Application Support"), now:Date = Date()) -> [Activity] {
         var result = rows
         for agent in [Agent.qoder,.qwenWork] where rows.contains(where:{$0.agent == agent && (agent == .qoder || $0.phase == .done)}) {
-            let path = agent == .qoder ? "com.qoder.app.stable/main.sqlite":"QwenWorkCN/data/agents.db"
+            let path = agent == .qoder ? qoderPath:"QwenWorkCN/data/agents.db"
             var db:OpaquePointer?, stmt:OpaquePointer?
             defer {sqlite3_finalize(stmt); sqlite3_close(db)}
             guard sqlite3_open_v2(support.appendingPathComponent(path).path,&db,SQLITE_OPEN_READONLY,nil) == SQLITE_OK else {continue}

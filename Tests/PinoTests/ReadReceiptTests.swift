@@ -17,6 +17,36 @@ final class ReadReceiptTests:XCTestCase {
     func item(_ agent:Agent) -> Activity {
         Activity(agent:agent,thread:"s",title:"",project:"",phase:.done,date:date,turn:"a")
     }
+    func testTaskHostSelection() throws {
+        XCTAssertEqual(TaskHost.target(item(.qwenWork)),"cn.qwenwork.desktop.mac")
+        XCTAssertEqual(TaskHost.target(item(.qoder)),"com.qoder.app")
+        XCTAssertEqual(TaskHost.target(item(.copilot)),"com.microsoft.VSCode")
+        XCTAssertNil(TaskHost.target(item(.gemini)))
+        var row = item(.claude)
+        row.hostBundleID = "com.apple.Terminal"
+        let saved = try JSONEncoder().encode(row)
+        XCTAssertEqual(TaskHost.target(try JSONDecoder().decode(Activity.self,from:saved)),"com.apple.Terminal")
+        row.hostBundleID = "unknown.app"
+        XCTAssertEqual(TaskHost.target(row),"com.anthropic.claudefordesktop")
+        row = item(.pi)
+        row.hostBundleID = "com.googlecode.iterm2"
+        XCTAssertEqual(TaskHost.target(row),"com.googlecode.iterm2")
+    }
+    func testQoderNavigation() throws {
+        let path = "com.qoder.app.stable/main.sqlite"
+        func link() -> URL? {ReadReceipts.qoderLink(item(.qoder),support:home)}
+        XCTAssertNil(link())
+        try sql(path,"""
+            CREATE TABLE chat_sessions(session_id,session_kind,execution_kind,archived,deleted_at);
+            INSERT INTO chat_sessions VALUES('s','standard','local',0,NULL);
+            """)
+        XCTAssertEqual(link()?.absoluteString,"qoder://chat/open?sessionId=s")
+        XCTAssertNil(ReadReceipts.qoderLink(item(.qwenWork),support:home))
+        for change in ["archived=1","deleted_at=1","execution_kind='cloud'","session_kind='automationExecution'","session_id='other'"] {
+            try sql(path,"UPDATE chat_sessions SET archived=0,deleted_at=NULL,execution_kind='local',session_kind='standard',"+change)
+            XCTAssertNil(link())
+        }
+    }
     func testQoderTitles() throws {
         let path = "com.qoder.app.stable/main.sqlite"
         try sql(path,"CREATE TABLE chat_sessions(session_id,title); INSERT INTO chat_sessions VALUES('s','整理周报')")

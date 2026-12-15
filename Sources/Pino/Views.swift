@@ -100,6 +100,8 @@ struct TaskRow:View {
                 .background(.white.opacity(hover ? 0.11:0),in:RoundedRectangle(cornerRadius:9))
         }.buttonStyle(.plain)
             .contextMenu {
+                Button("复制会话 ID"){store.copySession(row)}
+                if row.agent == .claude {Button("复制恢复命令"){store.copySession(row,resume:true)}}
                 if row.phase == .done {Button("标为已读"){store.mark([row])}}
             }
             .animation(store.motion && !reduceMotion ? .easeOut(duration:0.14) : nil,value:hover)

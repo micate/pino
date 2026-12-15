@@ -23,7 +23,7 @@
 
 - **左侧看进度**。运行中的任务和需要你确认的任务都在这里。需要授权或补充信息时，回到对应客户端处理。
 - **右侧看结果**。任务完成后，悬浮条会提醒 5 分钟。错过提醒也没关系，展开面板仍能找到未读任务。
-- **接着上次的工作**。点击 Codex 任务可跳回对应对话。点击 Claude Code 任务可复制 `claude --resume` 命令，在项目终端继续会话。
+- **接着上次的工作**。点击 Codex 或 Qoder 本地普通任务可回到对应会话。其他任务会尝试打开对应应用或终端。右键可复制会话 ID，Claude Code 还可复制恢复命令。
 
 ## 快速开始
 
@@ -37,7 +37,7 @@
 | --- | --- | --- |
 | Codex | 只读本机会话库和日志 | 支持跳回对话，未写入日志的授权弹窗无法识别 |
 | 千问办公 | 优先只读本机会话库 | 已验证 2.6.0 的运行和完成状态，暂无法识别授权等待 |
-| Claude Code、Cursor、Qoder | 命令 Hook | Claude Code 可复制恢复命令，Cursor 可复制会话 ID |
+| Claude Code、Cursor、Qoder | 命令 Hook | Claude Code 可复制恢复命令，Cursor 可复制会话 ID，Qoder 桌面端可跳转到本地普通会话 |
 | GitHub Copilot、Antigravity、Gemini CLI | 命令 Hook | Copilot CLI 和 VS Code 共用配置 |
 | Pi | TypeScript 扩展 | 安装后重新加载扩展 |
 | 自定义工具 | 命令行传入 JSON 事件 | 可上报开始、等待、完成等状态 |

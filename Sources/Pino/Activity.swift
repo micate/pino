@@ -41,6 +41,7 @@ struct Activity: Identifiable, Codable, Equatable {
     var turn: String?
     var sequence: Int?
     var requests: Set<String>?
+    var hostBundleID: String?
     var id: String { agent.rawValue + ":" + thread }
     var stamp: String { id + ":" + (turn.map { "turn:" + $0 } ?? String(Int64(date.timeIntervalSince1970*1000))) }
     var link: URL? {

@@ -85,12 +85,49 @@ final class Store: ObservableObject {
         privacy ? row.agent.rawValue+" · "+row.thread.suffix(6) : row.title
     }
     func open(_ row:Activity) {
+        if let url = ReadReceipts.qoderLink(row),
+           let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier:TaskHost.qoder) {
+            NSWorkspace.shared.open([url],withApplicationAt:app,configuration:.init()) { [weak self] _,error in
+                DispatchQueue.main.async {
+                    guard let self else {return}
+                    if error != nil {self.activateHost(row); return}
+                    // Launch Services cannot confirm navigation. Wait for Qoder's read receipt.
+                    self.expanded = false
+                    self.changed()
+                }
+            }
+            return
+        }
         if let url = row.link, NSWorkspace.shared.open(url) {
             mark([row])
             expanded = false
             changed()
             return
         }
+        activateHost(row)
+    }
+    private func activateHost(_ row:Activity) {
+        guard let id = TaskHost.target(row),
+              let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier:id) else {
+            showCopyDialog(row)
+            return
+        }
+        // Reopen the app so macOS can restore a minimized window as well.
+        NSWorkspace.shared.openApplication(at:app,configuration:.init()) { [weak self] app,error in
+            DispatchQueue.main.async {
+                guard let self else {return}
+                guard app != nil, error == nil else {self.showCopyDialog(row); return}
+                self.expanded = false
+                self.changed()
+            }
+        }
+    }
+    func copySession(_ row:Activity, resume:Bool = false) {
+        let command = resume && row.agent == .claude && Hook.valid(row.thread) ? "claude --resume " : ""
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(command+row.thread,forType:.string)
+    }
+    private func showCopyDialog(_ row:Activity) {
         let alert = NSAlert()
         alert.messageText = row.agent.rawValue
         alert.informativeText = row.agent == .claude ? "在对应项目终端中执行恢复命令。" : "无法直接定位此会话，可复制会话 ID。"
@@ -98,8 +135,7 @@ final class Store: ObservableObject {
         alert.addButton(withTitle:"取消")
         NSApp.activate(ignoringOtherApps:true)
         if alert.runModal() == .alertFirstButtonReturn {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString((row.agent == .claude ? "claude --resume " : "")+row.thread,forType:.string)
+            copySession(row,resume:row.agent == .claude)
         }
     }
 }
