@@ -3,12 +3,12 @@
     <channel>
         <title>Pino</title>
         <item>
-            <title>0.2.0</title>
-            <pubDate>Tue, 15 Dec 2026 14:50:19 +0800</pubDate>
-            <sparkle:version>2</sparkle:version>
-            <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
+            <title>0.3.0</title>
+            <pubDate>Tue, 15 Dec 2026 15:18:18 +0800</pubDate>
+            <sparkle:version>3</sparkle:version>
+            <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.2.0.zip" length="3173650" type="application/octet-stream" sparkle:edSignature="BQYEj+LjO87kAl2GVE4/E5Rj2gvuF0LumLJqhtysHbxPkKafQo7sQS4G46ujR46EwdcXYVjD4Ax+Bb7JXkneCA=="/>
+            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.3.0.zip" length="3198925" type="application/octet-stream" sparkle:edSignature="tlEA+eOl6jCf+ODx13CduDH7m19/OsaRm65S7NwThGluczpYRFQHAFBDSeQono1u7vk3O0obDas9Fjq49YNeDQ=="/>
         </item>
     </channel>
 </rss>
