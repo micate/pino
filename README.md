@@ -1,5 +1,9 @@
 # Pino
 
+[下载 macOS 通用版](https://github.com/micate/pino/tree/updates) · [自动更新和发布说明](docs/updates.md)
+
+当前版本未经 Apple 公证，macOS 可能阻止首次打开。也可以按下方步骤从源码构建。
+
 macOS 14 及以上的菜单栏应用，使用 SwiftUI、AppKit 和系统 SQLite。根目录下的 HTML、CSS、JS 仅供原型对照，不参与原生构建。
 
 ## 运行

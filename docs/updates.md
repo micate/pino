@@ -1,0 +1,14 @@
+# Pino 更新与发布
+
+从 [updates 分支](https://github.com/micate/pino/tree/updates) 下载最新的 Pino ZIP，解压后放进「应用程序」。0.1.0 需要手动升级一次。当前构建使用临时签名，未经 Apple 公证，macOS 可能阻止首次打开。也可按 README 从源码构建。
+
+0.2.0 起默认每天检查一次，发现新版会提示。菜单栏的「检查更新…」可随时检查。「自动下载并安装更新」默认关闭，开启后 Sparkle 会在后台下载、验证更新并在退出时安装，部分情况需要确认或重新启动。关闭「每天检查更新」会同时关闭后台下载。
+
+## 发布新版本
+
+在持有 Pino 签名私钥的 Mac 上操作。私钥由 Sparkle 保存在登录钥匙串中，账户名为 dev.micate.Pino。请安全备份，切勿提交。新生成的密钥不能直接为已安装的客户端签发更新。
+
+1. 在 main 上递增 Info.plist 的 CFBundleShortVersionString 和整数 CFBundleVersion，提交并保持工作区干净。
+2. 运行 `bash release.sh` 测试、构建通用应用并生成已签名的 ZIP 和 appcast.xml。核对输出目录中的内容。
+3. 运行 `bash release.sh --publish` 重新构建，并一次性推送 main、版本标签和 updates 分支。origin 应指向 micate/pino。旧压缩包必须保留，以便缓存中的更新列表仍能下载对应版本。
+4. 用旧版的「检查更新…」验证提示、安装与重启。GitHub 原始文件可能有几分钟缓存。
