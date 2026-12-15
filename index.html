@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pino · Agent 动态</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#f5f5f7;background:#edb9a2;user-select:none}
+canvas{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+header,footer,nav,button,.line,aside{display:flex;align-items:center}
+header{height:34px;color:#201e2a;padding:0 22px;gap:19px;background:#ffffff28;font-size:13px}
+header svg{height:17px} time{margin-left:auto;display:flex;align-items:center;gap:14px}
+button{border:none;background:none;color:inherit;font:inherit;cursor:pointer;border-radius:10px;padding:7px 10px;gap:9px;transition:background .12s}
+button:hover{background:#ffffff19}button:active{background:#ffffff28}
+:focus-visible{outline:2px solid #8dbafa;outline-offset:-2px}
+main{--half:min(63px,17vw);position:fixed;top:0;left:calc(50% - var(--half) - var(--left));right:calc(50% - var(--half) - var(--right));z-index:3;background:#08080a;border-radius:0 0 13px 13px;transition:left .22s,right .22s,border-radius .2s,box-shadow .2s}
+main.open{left:max(0px,50% - 177px);right:max(0px,50% - 177px);border-radius:0 0 20px 20px;box-shadow:0 18px 45px #20152047,0 4px 10px #20152028}
+nav{height:32px}
+nav>div{position:absolute;top:0;height:32px;display:flex;align-items:center;gap:4px}
+nav>div:not(:empty){padding:0 7px}
+nav>div:first-child{left:0}
+.open nav>div:first-child:empty::before{
+  content:"Pino";white-space:nowrap;position:absolute;left:19px;top:0;
+  font:600 15px/32px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  letter-spacing:-.035em;color:#ededf2;animation:appear .18s ease-out
+}
+nav>div:last-child{right:0}
+/* 保持收起时的布局宽度，展开时从外向内排布图标。 */
+nav>div button{transition:transform .22s,background .12s}
+.open nav>div button{transform:translateX(var(--shift)) scale(1.08)}
+nav>div button:hover{z-index:2;background:#ffffff30}
+#notch{position:fixed;left:calc(50% - var(--half));top:0;width:calc(2 * var(--half));height:32px;justify-content:center;background:transparent}
+#notch:before{content:"";border-radius:50%;width:8px;height:8px;background:radial-gradient(circle at 65% 30%,#263150,#12121d 40%,#050505);box-shadow:0 0 0 2px #111}
+nav button{padding:0;border-radius:50%}
+.badge{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;position:relative;flex:none;color:#14141a;background:var(--brand);box-shadow:0 0 0 2px #08080a}
+.badge svg{width:72%;height:72%}
+nav .badge{width:17px;height:17px}
+.run .badge:after{content:"";position:absolute;inset:-3px;border:1.5px solid #7dbaff40;border-top-color:#87c5ff;border-right-color:#87c5ff;border-radius:50%;animation:spin 1.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+nav .run{margin:0 3px}nav .done+.done{margin-left:-8px}
+.done .badge:before,.wait .badge:before{content:"✓";position:absolute;right:-3px;bottom:-2px;border-radius:50%;background:#62e69e;color:#10211c;font:bold 8px/11px sans-serif;width:11px;text-align:center;box-shadow:0 0 0 1.5px #08080a}
+.wait .badge:before{content:"!";background:#ffc261}
+nav .badge:before{font-size:7px;width:10px;line-height:10px}
+#panel{display:none;max-height:calc(100dvh - 108px);overflow:auto;padding:0 9px 10px}
+.empty{text-align:center;color:rgb(255 255 255 / 40%);font-size:12px;line-height:44px;padding-top:5px}
+.open #panel{display:block;animation:appear .2s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(-5px)}}
+.line{justify-content:space-between;padding:0 11px}
+small,.line button,section{font-size:11px;color:#a1a1ab}
+section{padding:7px 10px 3px;display:flex;align-items:center;gap:7px}
+section:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--tone)}
+.wait{--tone:#ffc261}.run{--tone:#80bcff}.done{--tone:#65dda2}
+section button{margin-left:auto;padding:2px 4px;font-size:11px}
+.task{width:100%;text-align:left;gap:11px;padding:6px 10px;border-radius:10px;font-size:13px;line-height:16px}
+.task small{display:block;margin-top:1px;line-height:14px}
+.task em{font:11px -apple-system,sans-serif;color:var(--tone);margin-left:auto;white-space:nowrap}
+.task:hover em{display:none}.task:hover:after{content:"打开 ↗";color:#ddd;margin-left:auto;font-size:11px}
+footer,aside{position:fixed;left:50%;transform:translateX(-50%);background:#181a23da;backdrop-filter:blur(25px);box-shadow:0 6px 30px #10102333;border:1px solid #ffffff26}
+footer{bottom:22px;border-radius:30px;font-size:13px;padding:5px;white-space:nowrap}
+footer button{border-radius:25px;padding:8px 14px}footer button+button{border-left:1px solid #ffffff20}
+aside{top:50%;transform:translate(-50%,-50%);width:min(490px,94%);padding:20px 24px 26px;border-radius:20px;display:block}
+[hidden]{display:none!important}
+aside .line{padding:0}aside p{background:#ffffff12;border-radius:14px;padding:12px;margin:25px 0 20px auto;width:fit-content}
+article{line-height:1.75;user-select:text;margin:14px 0}
+#action{background:#edf2ff;color:#151521;margin-top:18px}
+@media(max-width:910px){header span{display:none}}
+@media(max-width:710px){header{visibility:hidden}footer button{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){*,:after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="preferences.css">
+<canvas aria-hidden="true"></canvas>
+<header><svg viewBox="0 0 18 20" fill="currentColor"><path d="M9 5Q9 1 13 0Q13 4 9 5M9 6Q15 3 17 7Q12 11 17 14Q14 21 11 19Q9 18 7 19Q4 21 1 14Q-2 3 9 6"/></svg><b>访达</b><span>文件　 编辑　 显示　 前往　 窗口　 帮助</span>
+<time><span><svg viewBox="0 0 85 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="4" width="20" height="10" rx="3"/><path d="M23 7v4M4 9h13" stroke-width="5"/><path d="M36 6q8-7 16 0M39 9q5-5 10 0M42 12q2-2 4 0M44 14v1M75 11l5 5"/><circle cx="71" cy="7" r="5.5"/></svg></span><b id="clock"></b></time></header>
+<main class="open"><nav></nav><div id="panel"></div></main>
+<aside hidden aria-label="模拟会话"></aside>
+<footer><button id="toggle"></button><button id="simulate">▷ 模拟完成</button><button id="reset">↻ 重置</button><button id="settings" title="设置 (⌘,)" aria-label="设置">⚙ 设置</button><button id="about" aria-label="关于 Pino">关于</button></footer>
+<dialog aria-labelledby="heading"></dialog>
+<script src="landscape.js"></script>
+<script src="pino.js"></script>
+<script src="preferences.js"></script>
+</html>
