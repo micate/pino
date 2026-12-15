@@ -3,17 +3,17 @@
     <channel>
         <title>Pino</title>
         <item>
-            <title>0.3.0</title>
-            <pubDate>Tue, 15 Dec 2026 15:18:18 +0800</pubDate>
-            <sparkle:version>3</sparkle:version>
-            <sparkle:shortVersionString>0.3.0</sparkle:shortVersionString>
+            <title>0.3.1</title>
+            <pubDate>Tue, 15 Dec 2026 16:02:18 +0800</pubDate>
+            <sparkle:version>4</sparkle:version>
+            <sparkle:shortVersionString>0.3.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <description><![CDATA[<ul>
-  <li>在 Qoder 或千问办公中读完最新回复后，Pino 会自动清除对应的未读提醒。</li>
-  <li>优化悬浮条的徽标间距和数量显示，多项任务同时运行时更容易看清状态。</li>
+  <li>千问办公和 Qoder 现在优先显示本机会话标题，找不到标题时仍显示会话 ID 片段。</li>
+  <li>Pi 支持显示已命名的会话。请更新并重新加载 Pino 的 Pi 扩展，名称会随事件保存在本机。</li>
 </ul>
 ]]></description>
-            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.3.0.zip" length="3198925" type="application/octet-stream" sparkle:edSignature="tlEA+eOl6jCf+ODx13CduDH7m19/OsaRm65S7NwThGluczpYRFQHAFBDSeQono1u7vk3O0obDas9Fjq49YNeDQ=="/>
+            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.3.1.zip" length="3236203" type="application/octet-stream" sparkle:edSignature="iatSMbx47Fes3RXi815dkGsRNRyVEpx1IOt4/vidUJzYmDJi+wGF6+72BG9wpZa+tlciAUW18V5shB+dyYpGBg=="/>
         </item>
     </channel>
 </rss>
