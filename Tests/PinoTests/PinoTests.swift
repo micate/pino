@@ -3,6 +3,21 @@ import SQLite3
 @testable import Pino
 
 final class PinoTests:XCTestCase {
+    func testExternalDisplayCentersStrip() {
+        let rows = [Phase.running,.waiting,.done].enumerated().map { i,phase in
+            Activity(agent:Agent.allCases[i],thread:"task",title:"",project:"",phase:phase,date:Date())
+        }
+        for items in [[],[rows[0]],[rows[2]],rows] {
+            for open in [false,true] {
+                let g = Geometry.make(gap:0,bar:26,rows:items,open:open,maxHeight:400)
+                if !open {XCTAssertEqual(g.height,26)}
+                XCTAssertGreaterThan(g.width,0)
+                XCTAssertEqual(g.anchorOffset,g.width/2)
+            }
+        }
+        let notch = Geometry.make(gap:160,bar:32,rows:rows,open:false,maxHeight:400)
+        XCTAssertEqual(notch.anchorOffset,notch.left+80)
+    }
     func testBadgeCompression() {
         for n in 1...10 {
             let rows = Agent.allCases.prefix(n).flatMap { agent in

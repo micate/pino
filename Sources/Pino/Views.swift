@@ -175,6 +175,8 @@ struct Geometry: Equatable {
     var right:CGFloat
     var height:CGFloat
     var width:CGFloat {left+gap+right}
+    // With no camera cutout, center the entire strip even if only one side has tasks.
+    var anchorOffset:CGFloat {gap == 0 ? width/2 : left+gap/2}
     static func make(gap:CGFloat,bar:CGFloat,rows:[Activity],open:Bool,maxHeight:CGFloat) -> Geometry {
         let summaries = AgentSummary.grouped(rows)
         let left = BadgeStrip(summaries.filter { !$0.id.done }).width
@@ -184,9 +186,10 @@ struct Geometry: Equatable {
         let wing = rows.isEmpty ? max(48,(260-gap)/2) : max((354-gap)/2,max(left,right)+growth)
         let groups = Set(rows.map(\.phase)).count
         let content = rows.isEmpty ? emptyHeight : CGFloat(groups*28+rows.count*43+12)
+        let idle = gap == 0 && rows.isEmpty
         return Geometry(rows:rows,summaries:summaries,gap:gap,bar:bar,
-                        left:open ? wing : left,
-                        right:open ? wing : right,
+                        left:open ? wing : (idle ? 36 : left),
+                        right:open ? wing : (idle ? 36 : right),
                         height:bar+(open ? min(maxHeight,content):0))
     }
 }
@@ -330,7 +333,7 @@ struct Island:View {
         }.frame(width:layout.width,height:layout.height,alignment:.top)
          .background(Color.black).clipShape(UnevenRoundedRectangle(bottomLeadingRadius:expanded ? 20:12,bottomTrailingRadius:expanded ? 20:12))
          // Animate relative to the notch. Window origin changes must be instantaneous.
-         .offset(x:-layout.left-layout.gap/2)
+         .offset(x:-layout.anchorOffset)
          .animation(animate ? .timingCurve(0.3,0.35,0.3,1,duration:duration) : nil,value:layout)
          .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.topLeading)
          .offset(x:anchorX)
