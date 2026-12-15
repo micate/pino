@@ -3,17 +3,19 @@
     <channel>
         <title>Pino</title>
         <item>
-            <title>0.3.1</title>
-            <pubDate>Tue, 15 Dec 2026 16:02:18 +0800</pubDate>
-            <sparkle:version>4</sparkle:version>
-            <sparkle:shortVersionString>0.3.1</sparkle:shortVersionString>
+            <title>0.3.2</title>
+            <pubDate>Tue, 15 Dec 2026 20:15:50 +0800</pubDate>
+            <sparkle:version>5</sparkle:version>
+            <sparkle:shortVersionString>0.3.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <description><![CDATA[<ul>
-  <li>千问办公和 Qoder 现在优先显示本机会话标题，找不到标题时仍显示会话 ID 片段。</li>
-  <li>Pi 支持显示已命名的会话。请更新并重新加载 Pino 的 Pi 扩展，名称会随事件保存在本机。</li>
+  <li>修复外接显示器等无刘海屏幕上悬浮条偏移、单侧留白过多的问题。</li>
+  <li>点击 Qoder 的本地普通任务可直接回到对应会话。</li>
+  <li>无法直接跳转时，Pino 会尝试打开对应应用或识别到的终端。仅打开应用不会清除未读提醒。</li>
+  <li>在任务列表中右键可复制会话 ID，Claude Code 还可复制恢复命令。无需重新安装 Hook 或授予新权限。</li>
 </ul>
 ]]></description>
-            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.3.1.zip" length="3236203" type="application/octet-stream" sparkle:edSignature="iatSMbx47Fes3RXi815dkGsRNRyVEpx1IOt4/vidUJzYmDJi+wGF6+72BG9wpZa+tlciAUW18V5shB+dyYpGBg=="/>
+            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.3.2.zip" length="3252663" type="application/octet-stream" sparkle:edSignature="0L5xQ6U4s25P9D4Q0hnWXHxyRjlbi7bWWSfvTG/leTz7tOz2RoOyVTEGBaahZ4bu2ykarli/DCjHppKVMmSRCA=="/>
         </item>
     </channel>
 </rss>
