@@ -26,12 +26,14 @@ Pino 默认每天检查一次更新，发现新版本时会提示。也可以在
 
 检查更新时，Sparkle 从 `updates` 分支读取 `appcast.xml`，与本机版本比较。确认更新后，Sparkle 从同一分支下载对应的 ZIP，验证签名后安装并重启 Pino。在「设置 → 更新」中开启「自动下载并安装更新」后，Sparkle 会在后台下载并验证更新，等 Pino 退出时安装。
 
+在「设置 → 更新 → 更新日志」中可以离线查看当前版本及历史版本的更新说明。发现新版本时，Sparkle 更新窗口会显示新版说明。
+
 ### 发布新版本
 
 `main` 存放源码，`updates` 存放更新列表和各版本的 ZIP。普通的 `git push` 不会发布更新。发布时无需切换分支或手动上传压缩包。
 
 1. 在持有 Pino 签名私钥的 Mac 上，确认 `origin` 指向 `micate/pino`。在 `main` 上递增 `Info.plist` 中的版本号 `CFBundleShortVersionString` 和构建号 `CFBundleVersion`，提交更改并保持工作区干净。
-2. 运行 `bash release.sh` 执行测试、构建通用版并生成更新文件。核对输出目录中的 ZIP 和 `appcast.xml`。这一步只在本地生成文件。
+2. 在 [release-notes](release-notes) 中新增并提交与版本号同名的 HTML 文件，例如 `0.3.1.html`。运行 `bash release.sh` 在本地测试并构建通用版，核对输出目录中的 ZIP 和 `appcast.xml` 里的更新说明。
 3. 运行 `bash release.sh --publish`。脚本会重新测试和构建，生成更新列表并校验更新包签名，再一次性推送 `main`、版本标签和 `updates` 分支。
 4. 用旧版 Pino 点击「检查更新…」，验证更新提示、安装和重启。请保留历史 ZIP，以便仍在使用缓存列表的客户端能下载对应版本。
 

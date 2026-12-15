@@ -5,6 +5,8 @@ cd "$(dirname "$0")"
 version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
 build=$(plutil -extract CFBundleVersion raw Info.plist)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[1-9][0-9]*$ ]]
+notes="release-notes/$version.html"
+[[ -s "$notes" ]] || { echo "请先填写 $notes" >&2; exit 1; }
 swift test
 bash build.sh --universal
 app=dist/release/Pino.app
@@ -18,9 +20,14 @@ tools=.build/artifacts/sparkle/Sparkle/bin
 out=$(mktemp -d "$PWD/dist/feed.XXXXXX")
 archive="Pino-$version.zip"
 ditto -c -k --keepParent "$app" "$out/$archive"
-"$tools/generate_appcast" --account dev.micate.Pino \
+cp "$notes" "$out/Pino-$version.html"
+"$tools/generate_appcast" --account dev.micate.Pino --embed-release-notes \
     --download-url-prefix https://raw.githubusercontent.com/micate/pino/updates/ "$out"
 feed="$out/appcast.xml"
+[[ "$(xmllint --xpath 'boolean(//item/description[normalize-space()])' "$feed")" == true ]] || {
+    echo "更新说明未嵌入 appcast.xml" >&2
+    exit 1
+}
 signature=$(xmllint --xpath 'string(//enclosure/@*[local-name()="edSignature"])' "$feed")
 [[ -n "$signature" ]]
 "$tools/sign_update" --account dev.micate.Pino --verify "$out/$archive" "$signature"

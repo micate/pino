@@ -6,11 +6,17 @@
 
 菜单栏的「检查更新…」可随时检查。发现新版本后，该菜单项变为「立即更新」。点击可打开更新窗口，已准备好在退出时安装的更新会直接安装并重启 Pino。
 
+## 维护更新说明
+
+在 main 分支的 [release-notes](../release-notes) 目录中，每个版本使用一个 UTF-8 HTML 片段，文件名对应 CFBundleShortVersionString。可以复制 [0.3.0.html](../release-notes/0.3.0.html)，按版本号改名后填写用户能感知的变化。无需写版本标题，也不要引用外部资源。
+
+构建时会把所有说明打包进应用。「设置 → 更新 → 更新日志」按版本号从新到旧展示，支持离线阅读。发布脚本只把当前版本的说明嵌入 appcast.xml，供 Sparkle 更新窗口展示。若缺少当前版本的说明或嵌入失败，发布会停止。
+
 ## 发布新版本
 
 在持有 Pino 签名私钥的 Mac 上操作。私钥由 Sparkle 保存在登录钥匙串中，账户名为 dev.micate.Pino。请安全备份，切勿提交。新生成的密钥不能直接为已安装的客户端签发更新。
 
-1. 在 main 上递增 Info.plist 的 CFBundleShortVersionString 和整数 CFBundleVersion，提交并保持工作区干净。
+1. 在 main 上递增 Info.plist 的 CFBundleShortVersionString 和整数 CFBundleVersion，添加对应版本的更新说明，一起提交并保持工作区干净。
 2. 运行 `bash release.sh` 测试、构建通用应用并生成已签名的 ZIP 和 appcast.xml。核对输出目录中的内容。
 3. 运行 `bash release.sh --publish` 重新构建，并一次性推送 main、版本标签和 updates 分支。origin 应指向 micate/pino。旧压缩包必须保留，以便缓存中的更新列表仍能下载对应版本。
 4. 用旧版的「检查更新…」验证提示、安装与重启。GitHub 原始文件可能有几分钟缓存。

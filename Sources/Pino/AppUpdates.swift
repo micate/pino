@@ -2,6 +2,7 @@ import AppKit
 import Combine
 import Sparkle
 import SwiftUI
+import WebKit
 
 @MainActor
 final class AppUpdates: NSObject, SPUUpdaterDelegate, NSMenuItemValidation, ObservableObject {
@@ -71,9 +72,52 @@ final class AppUpdates: NSObject, SPUUpdaterDelegate, NSMenuItemValidation, Obse
 
 struct UpdateOptions: View {
     @ObservedObject var updates: AppUpdates
+    @State private var showingHistory = false
 
     var body: some View {
         Toggle("每天检查更新", isOn: $updates.dailyChecks)
         Toggle("自动下载并安装更新", isOn: $updates.automaticInstall)
+        Button("更新日志") { showingHistory = true }
+            .sheet(isPresented: $showingHistory) {
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("更新日志").font(.headline)
+                        Spacer()
+                        Button("完成") { showingHistory = false }
+                            .keyboardShortcut(.defaultAction)
+                    }.padding()
+                    Divider()
+                    ReleaseHistory()
+                }.frame(width: 480, height: 420)
+            }
     }
+}
+
+private struct ReleaseHistory: NSViewRepresentable {
+    func makeNSView(context: Context) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = false
+        let view = WKWebView(frame: .zero, configuration: configuration)
+        let files = Bundle.main.urls(forResourcesWithExtension: "html", subdirectory: "release-notes") ?? []
+        let sections = files.sorted {
+            $0.lastPathComponent.compare($1.lastPathComponent, options: .numeric) == .orderedDescending
+        }.compactMap { file -> String? in
+            guard let notes = try? String(contentsOf: file, encoding: .utf8) else { return nil }
+            return "<h2>Pino \(file.deletingPathExtension().lastPathComponent)</h2>\(notes)"
+        }
+        view.loadHTMLString("""
+            <meta name="color-scheme" content="light dark">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+            <style>
+            body { font: 14px/1.6 -apple-system; margin: 20px 24px; }
+            h2 { font-size: 16px; margin: 20px 0 6px; }
+            ul { padding-left: 20px; margin: 0; }
+            li { margin-bottom: 6px; }
+            </style>
+            \(sections.isEmpty ? "暂无更新日志" : sections.joined())
+            """, baseURL: nil)
+        return view
+    }
+
+    func updateNSView(_ view: WKWebView, context: Context) {}
 }
