@@ -1,6 +1,5 @@
 import AppKit
 import Combine
-import Combine
 import Sparkle
 import SwiftUI
 

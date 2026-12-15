@@ -4,27 +4,31 @@ import SQLite3
 
 final class PinoTests:XCTestCase {
     func testBadgeCompression() {
-        for n in [4,5,6,7,8,9,10] {
+        for n in 1...10 {
             let rows = Agent.allCases.prefix(n).flatMap { agent in
                 [Phase.running,.done].map { phase in
                     Activity(agent:agent,thread:UUID().uuidString,title:"",project:"",phase:phase,date:Date())
                 }
             }
             let layout = Geometry.make(gap:160,bar:32,rows:rows,open:false,maxHeight:400)
-            XCTAssertEqual(layout.left,min(CGFloat(n*30+8),158))
+            XCTAssertEqual(layout.left,min(CGFloat(n*22+8),108))
             XCTAssertEqual(layout.right,layout.left)
             let strip = BadgeStrip(layout.summaries.filter { !$0.id.done })
             XCTAssertEqual(strip.items.map(strip.slot).reduce(8 + strip.overflowWidth,+),layout.left,accuracy:0.001)
-            XCTAssertEqual(strip.dense,n >= 8)
-            XCTAssertEqual(strip.hidden,n == 10 ? 2 : 0)
-            let open = BadgeStrip(layout.summaries.filter { !$0.id.done },expanded:true)
-            XCTAssertEqual(open.items.count,n)
-            XCTAssertFalse(open.dense)
-            XCTAssertLessThanOrEqual(open.width,228)
-            XCTAssertEqual(strip.pitch == nil,n <= 5)
+            XCTAssertEqual(strip.dense,n >= 5)
+            XCTAssertEqual(strip.hidden,n > 6 ? n-5 : 0)
+            let open = Geometry.make(gap:160,bar:32,rows:rows,open:true,maxHeight:400)
+            XCTAssertEqual(open.rows.count,n*2)
+            XCTAssertLessThanOrEqual(open.width,392)
+            for gap: CGFloat in [12,160,185,220] {
+                let expanded = Geometry.make(gap:gap,bar:32,rows:rows,open:true,maxHeight:400)
+                XCTAssertGreaterThan(expanded.right - Geometry.openInset,layout.right - Geometry.closedInset)
+                XCTAssertGreaterThan(expanded.left - Geometry.openInset,layout.left - Geometry.closedInset)
+            }
+            XCTAssertEqual(strip.pitch == nil,n <= 4)
             let asymmetric = Geometry.make(gap:160,bar:32,rows:rows.filter { $0.phase == .running } + [rows[1]],open:false,maxHeight:400)
             XCTAssertEqual(asymmetric.left,layout.left)
-            XCTAssertEqual(asymmetric.right,38)
+            XCTAssertEqual(asymmetric.right,30)
         }
     }
 

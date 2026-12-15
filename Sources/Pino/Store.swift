@@ -2,12 +2,15 @@ import SwiftUI
 
 final class Store: ObservableObject {
     @Published var rows = [Activity]()
+    private var badgeRows = [Activity]()
+    var panelRows:[Activity] {expanded ? rows : badgeRows}
     @Published var status = [Agent:String]()
     @Published var expanded = false
     @Published var enabled: Set<Agent> {
         didSet {
             defaults.set(enabled.map(\.rawValue),forKey:"agents")
             rows.removeAll { !enabled.contains($0.agent) }
+            badgeRows.removeAll { !enabled.contains($0.agent) }
             changed()
             refresh()
         }
@@ -63,7 +66,10 @@ final class Store: ObservableObject {
             }
             visible.append(row)
         }
-        if visible != rows {
+        let now = Date()
+        let badges = visible.filter { $0.showsBadge(at:now) }
+        if visible != rows || badges != badgeRows {
+            badgeRows = badges
             rows = visible
             changed()
         }
@@ -72,6 +78,7 @@ final class Store: ObservableObject {
         for row in items where row.phase == .done {read.insert(row.stamp)}
         defaults.set(Array(read),forKey:"read")
         rows.removeAll { $0.phase == .done && read.contains($0.stamp) }
+        badgeRows.removeAll { $0.phase == .done && read.contains($0.stamp) }
         changed()
     }
     func title(_ row:Activity) -> String {

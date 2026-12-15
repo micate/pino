@@ -115,7 +115,8 @@ struct AgentSummary: Identifiable, Equatable {
         let done: Bool
     }
     var id: ID { ID(agent:row.agent,done:row.phase == .done) }
-    var width: CGFloat { 30 + CGFloat(String(count).count-1)*6 }
+    var countPadding: CGFloat { count > 1 ? 4 + CGFloat(String(count).count-1)*6 : 0 }
+    var width: CGFloat { 22 + countPadding }
 
     static func grouped(_ rows: [Activity]) -> [AgentSummary] {
         var result = [AgentSummary]()
@@ -135,7 +136,7 @@ struct AgentSummary: Identifiable, Equatable {
 }
 
 struct BadgeStrip {
-    static let limit: CGFloat = 158
+    static let limit: CGFloat = 108
     let items: [AgentSummary]
     let width: CGFloat
     let pitch: CGFloat?
@@ -143,15 +144,15 @@ struct BadgeStrip {
     let dense: Bool
     let overflowWidth: CGFloat
 
-    init(_ all: [AgentSummary], expanded: Bool = false) {
-        dense = !expanded && all.count >= 8
-        let visible = !expanded && all.count >= 10 ? 8 : all.count
+    init(_ all: [AgentSummary]) {
+        let visible = all.count > 6 ? 5 : all.count
         hidden = all.count - visible
         overflowWidth = hidden > 0 ? 22 : 0
         let items = Array(all.prefix(visible))
         self.items = items
         let natural = items.isEmpty ? 0 : items.reduce(CGFloat(8)) { $0 + $1.width }
-        width = min(expanded ? 228 : Self.limit,natural)
+        width = min(Self.limit,natural)
+        dense = natural > width
         pitch = natural > width ? (width - 8 - overflowWidth) / CGFloat(visible) : nil
     }
 
@@ -161,6 +162,8 @@ struct BadgeStrip {
 }
 
 struct Geometry: Equatable {
+    static let closedInset: CGFloat = 4
+    static let openInset: CGFloat = 8
     let rows: [Activity]
     static let emptyHeight:CGFloat = 34
     let summaries: [AgentSummary]
@@ -172,9 +175,11 @@ struct Geometry: Equatable {
     var width:CGFloat {left+gap+right}
     static func make(gap:CGFloat,bar:CGFloat,rows:[Activity],open:Bool,maxHeight:CGFloat) -> Geometry {
         let summaries = AgentSummary.grouped(rows)
-        let left = BadgeStrip(summaries.filter { !$0.id.done },expanded:open).width
-        let right = BadgeStrip(summaries.filter { $0.id.done },expanded:open).width
-        let wing = rows.isEmpty ? max(48,(260-gap)/2) : max(114,(354-gap)/2,left+8,right+8)
+        let left = BadgeStrip(summaries.filter { !$0.id.done }).width
+        let right = BadgeStrip(summaries.filter { $0.id.done }).width
+        // Allow outward motion even when the strip already fills the panel.
+        let growth = openInset - closedInset + 4
+        let wing = rows.isEmpty ? max(48,(260-gap)/2) : max((354-gap)/2,max(left,right)+growth)
         let groups = Set(rows.map(\.phase)).count
         let content = rows.isEmpty ? emptyHeight : CGFloat(groups*28+rows.count*43+12)
         return Geometry(rows:rows,summaries:summaries,gap:gap,bar:bar,
@@ -225,7 +230,7 @@ struct Island:View {
     }
     let onSettings: () -> Void
     func wing(_ left:Bool) -> some View {
-        let strip = BadgeStrip(layout.summaries.filter { $0.id.done != left },expanded:expanded)
+        let strip = BadgeStrip(layout.summaries.filter { $0.id.done != left })
         let items = strip.items
         let width = left ? layout.left:layout.right
         return HStack(spacing:0) {
@@ -247,16 +252,15 @@ struct Island:View {
             }
             ForEach(items) { item in
                 let slot = strip.slot(item)
-                let showCount = slot >= item.width - 10
                 Button {
                     if item.count == 1 { store.open(item.row) }
                     else { store.expanded = true; store.changed() }
                 } label: {
                     Badge(agent:item.row.agent,phase:item.row.phase,
-                          size:strip.pitch != nil ? 16 : (expanded ? 18:17),
-                          motion:store.motion,count:showCount ? item.count : 1,dense:strip.dense)
+                          size:strip.dense ? 15 : 16,
+                          motion:store.motion,count:item.count,dense:strip.dense)
                         .background(Circle().fill(.black).padding(-1.5))
-                        .padding(.trailing,strip.pitch == nil ? item.width-30 : 0)
+                        .padding(.trailing,strip.dense ? 0 : item.countPadding)
                         .frame(width:slot,height:layout.bar).contentShape(Rectangle())
                 }.buttonStyle(.plain)
                     .matchedGeometryEffect(id:item.row.id,in:badgePositions,properties:.position)
@@ -266,16 +270,20 @@ struct Island:View {
                     .accessibilityLabel(item.count == 1 ? store.title(item.row) : "\(item.row.agent.rawValue)，\(item.count) 个\(item.id.done ? "已完成未读" : "进行中")任务")
             }
             if strip.hidden > 0 {
-                Button { store.expanded = true; store.changed() } label: {
-                    Text("+\(strip.hidden)").font(.system(size:10,weight:.semibold))
+                let more = Text("+\(strip.hidden)").font(.system(size:10,weight:.semibold))
                         .foregroundStyle(items.last?.row.phase == .waiting ? Color.orange : .white)
                         .frame(width:strip.overflowWidth,height:layout.bar).contentShape(Rectangle())
-                }.buttonStyle(.plain)
+                if expanded {
+                    more.accessibilityLabel("另有 \(strip.hidden) 个来源")
+                } else {
+                    Button { store.expanded = true; store.changed() } label: { more }
+                    .buttonStyle(.plain)
                     .accessibilityLabel("展开其余 \(strip.hidden) 个来源")
                     .transition(iconTransition)
+                }
             }
-        }.padding(left ? .leading:.trailing,items.isEmpty && !expanded ? 0 : expanded ? 8:4)
-            .frame(width:width,height:layout.bar,alignment:left ? .leading:.trailing)
+        }.padding(left ? .leading : .trailing,expanded ? Geometry.openInset : (items.isEmpty ? 0 : Geometry.closedInset))
+            .frame(width:width,height:layout.bar,alignment:left ? .leading : .trailing)
     }
     var body:some View {
         VStack(spacing:0){

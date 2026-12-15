@@ -1,9 +1,31 @@
 import XCTest
+import SQLite3
 @testable import Pino
 
 final class InstallerTests:XCTestCase {
     let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     override func tearDown(){try? FileManager.default.removeItem(at:home)}
+    func testQwenLocalRounds() throws {
+        try FileManager.default.createDirectory(at:home,withIntermediateDirectories:true)
+        let file = home.appendingPathComponent("qwenwork.db")
+        var db:OpaquePointer?
+        XCTAssertEqual(sqlite3_open(file.path,&db),SQLITE_OK)
+        defer {sqlite3_close(db)}
+        func sql(_ s:String){XCTAssertEqual(sqlite3_exec(db,s,nil,nil,nil),SQLITE_OK)}
+        let now = Date(timeIntervalSince1970:1000000)
+        sql("CREATE TABLE session(id,parent_id,time_archived,time_updated); CREATE TABLE message(id,session_id,time_created,data)")
+        sql("INSERT INTO session VALUES('s',null,null,1000000000),('child','s',null,1000000000)")
+        sql(#"INSERT INTO message VALUES('a','s',999999999,'{"role":"user"}'),('b','child',999999999,'{"role":"user"}')"#)
+        func rows() throws -> [Activity] {try QwenSessions.read(file,now:now)}
+        XCTAssertEqual(try rows().map(\.phase),[.running])
+        sql(#"INSERT INTO message VALUES('c','s',1000000000,'{"role":"assistant","finish":"tool-calls"}')"#)
+        XCTAssertEqual(try rows().first?.phase,.running)
+        sql(#"UPDATE message SET data='{"role":"assistant","finish":"stop","time":{"completed":1000000000}}' WHERE id='c'"#)
+        XCTAssertEqual(try rows().first?.phase,.done)
+        XCTAssertEqual(try rows().first?.turn,"c")
+        sql(#"UPDATE message SET data='{"role":"assistant","error":{"name":"aborted"}}' WHERE id='c'"#)
+        XCTAssertTrue(try rows().isEmpty)
+    }
     func testRoundTrip() throws {
         for agent in Agent.allCases where agent.configPath != nil {
             let i = Installer(agent,home:home)

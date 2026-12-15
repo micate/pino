@@ -162,6 +162,7 @@ final class Monitor {
                 "最近事件 · " + $0.formatted(date:.abbreviated,time:.shortened)
             } ?? result.status[agent] ?? agent.connectionStatus
         }
+        result.rows = ReadReceipts.filter(result.rows)
         return result
     }
 

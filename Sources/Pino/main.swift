@@ -125,13 +125,14 @@ final class Application:NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard store.ready,let screen = NSScreen.screens.first(where:{$0.safeAreaInsets.top>0}) ?? NSScreen.screens.first else {return}
         let frame = screen.frame
         var center = frame.midX
-        var gap:CGFloat = store.rows.isEmpty ? 72:54
+        let panelRows = store.panelRows
+        var gap:CGFloat = panelRows.isEmpty ? 72:12
         if let left = screen.auxiliaryTopLeftArea, let right = screen.auxiliaryTopRightArea, right.minX > left.maxX {
             center = (left.maxX+right.minX)/2
             gap = right.minX-left.maxX
         }
         let bar = screen.safeAreaInsets.top > 0 ? screen.safeAreaInsets.top : max(26,NSStatusBar.system.thickness)
-        let g = Geometry.make(gap:gap,bar:bar,rows:store.rows,open:store.expanded,maxHeight:min(490,frame.height-110))
+        let g = Geometry.make(gap:gap,bar:bar,rows:panelRows,open:store.expanded,maxHeight:min(490,frame.height-110))
         let rect = NSRect(x:center-gap/2-g.left,y:frame.maxY-g.height,width:g.width,height:g.height)
         trimPanel?.cancel()
         let animate = store.motion && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion

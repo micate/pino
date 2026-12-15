@@ -4,7 +4,7 @@
 
 实际使用以 [README](../README.md) 为准。下文保留最初的分批计划。当前增加 Qoder、千问办公、GitHub Copilot、Pi、Antigravity、Gemini CLI 和自定义来源。Copilot CLI 与 VS Code 共用配置，按一个来源展示。Devin、OpenCode、Kiro 等仍待验证。
 
-本机检查发现 Qoder 和千问办公的用户配置中各有六个可复用的事件名称。两者的等待信号不同，分别使用 PermissionRequest 与 Notification.permission_prompt。仅凭 session_id 不能区分这两家和 Claude Code。千问办公的公开文档描述企业 HTTP Hook，本地命令兼容性还需实测。Qoder IDE、QoderWake 不单独推断来源。
+实测 Qoder 桌面端与 CLI 均可使用命令 Hook。千问办公 2.6.0 虽有相同配置结构，实际任务没有发出命令事件，现优先只读本机 SQLite。两款桌面端都已验证运行与完成。Qoder IDE、QoderWake 不单独推断来源。设置页支持用户主动接入、卸载或断开，具体见 README。
 
 通用协议第一版要求 turn 和 seq，接收时间以本机为准。当前未实现实例命名空间、全量历史去重、自动删除过期文件和已读键、子任务等待汇总。没有可靠轮次 ID 的客户端仍可能受到迟到事件影响。Hook 是对响应结束的观察，其他 Hook 强制续跑时可能短暂误报完成。
 
