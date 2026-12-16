@@ -261,7 +261,7 @@ if args.first == "--install" || args.first == "--uninstall" {
         var enabled = Set(prefs.stringArray(forKey:"agents") ?? ["Codex"])
         if install {enabled.insert(agent.rawValue)} else {enabled.remove(agent.rawValue)}
         prefs.set(Array(enabled),forKey:"agents")
-        print(agent.rawValue,install ? "已接入":"已卸载",local ? "只读模式":agent.connectionStatus)
+        print(agent.displayName,install ? "已接入":"已卸载",local ? "只读模式":agent.connectionStatus)
         exit(0)
     } catch {
         print(error.localizedDescription)
@@ -288,7 +288,7 @@ if args.first == "--check-agents" {
     let snapshot = Monitor().scan(Set(Agent.allCases.filter{$0 != .codex}))
     for agent in Agent.allCases where agent != .codex {
         let rows = snapshot.rows.filter{$0.agent == agent}
-        print(agent.rawValue,snapshot.status[agent] ?? agent.connectionStatus,"·",rows.count,"条有效记录",rows.max(by:{$0.date < $1.date})?.phase.rawValue ?? "")
+        print(agent.displayName,snapshot.status[agent] ?? agent.connectionStatus,"·",rows.count,"条有效记录",rows.max(by:{$0.date < $1.date})?.phase.rawValue ?? "")
     }
     exit(0)
 }

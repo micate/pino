@@ -54,9 +54,14 @@ enum Hook {
             guard let event = name ?? normalized, normalized == nil || normalized == event else {return}
             guard agent.events.contains(event),
                   let session = (agent == .cursor ? e["conversation_id"] : agent == .antigravity ? e["conversationId"] : (e["session_id"] ?? e["sessionId"])) as? String else {return}
-            if let root = e["rootConversationId"] as? String, root != session {return}
+            if let root = e["rootConversationId"] as? String, !root.isEmpty, root != session {return}
             id = session
-            if agent == .cursor, let generation = e["generation_id"] as? String, valid(generation) {turn = generation}
+            if agent == .cursor || agent == .antigravity {
+                let parent = agent == .cursor ? "parent_tool_call_id" : "parentConversationId"
+                if let value = e[parent] as? String, !value.isEmpty {return}
+                let key = agent == .cursor ? "generation_id" : "executionId"
+                if let value = e[key] as? String, valid(value) {turn = value}
+            }
             switch event {
             case "UserPromptSubmit","beforeSubmitPrompt","userPromptSubmitted","PreInvocation","BeforeAgent": kind = .started
             case "PostToolUse","PostToolUseFailure": kind = .resolved
@@ -64,7 +69,8 @@ enum Hook {
             case "Notification" where e["notification_type"] as? String == "permission_prompt": kind = .waiting
             case "Stop" where agent == .antigravity:
                 let reason = e["terminationReason"] as? String ?? ""
-                if !["NO_TOOL_CALL","TERMINAL_STEP_TYPE"].contains(reason) {kind = .failed}
+                if !["NO_TOOL_CALL","TERMINAL_STEP_TYPE"].contains(reason) ||
+                    !(e["error"] as? String ?? "").isEmpty {kind = .failed}
                 else if e["fullyIdle"] as? Bool == true {kind = .completed}
                 else {return}
             case "Stop","agentStop","AfterAgent":
@@ -79,7 +85,9 @@ enum Hook {
             }
         }
         guard valid(id) else {return}
-        let cwd = (e["cwd"] ?? e["project"]) as? String ?? (e["workspace_roots"] as? [String])?.first ?? ""
+        let roots = e[agent == .antigravity ? "workspacePaths" : "workspace_roots"] as? [String]
+        let cwd = [e["cwd"] as? String,e["project"] as? String,roots?.first]
+            .compactMap { $0 }.first { !$0.isEmpty } ?? ""
         let project = String((cwd as NSString).lastPathComponent.prefix(120))
         let fm = FileManager.default
         try fm.createDirectory(at:dir,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
@@ -89,6 +97,7 @@ enum Hook {
         guard flock(lock,LOCK_EX) == 0 else {return}
         let path = dir.appendingPathComponent(agent.rawValue + "-" + id + ".json")
         let old = try? JSONDecoder().decode(Activity.self,from:Data(contentsOf:path))
+        if agent == .cursor && kind == .started && turn != nil && old?.turn == turn {return}
         if kind != .started, let turn, let previous = old?.turn, turn != previous {return}
         if generic {
             if kind != .started && old == nil {return}
@@ -109,7 +118,7 @@ enum Hook {
         }
         let phase:Phase = kind == .completed ? .done : pending.isEmpty ? .running : .waiting
         let title = agent == .pi ? Activity.displayTitle(e["title"] as? String) : nil
-        let row = Activity(agent:agent,thread:id,title:title ?? (agent.rawValue+" · "+String(id.prefix(8))),
+        let row = Activity(agent:agent,thread:id,title:title ?? (agent.displayName+" · "+String(id.prefix(8))),
                            project:project.isEmpty ? old?.project ?? "" : project,phase:phase,date:Date(),
                            turn:turn ?? (kind == .started ? nil : old?.turn),sequence:seq,requests:pending,
                            hostBundleID:TaskHost.detect() ?? (kind == .started ? nil : old?.hostBundleID))

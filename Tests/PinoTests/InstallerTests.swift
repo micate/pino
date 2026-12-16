@@ -32,6 +32,22 @@ final class InstallerTests:XCTestCase {
         sql(#"UPDATE message SET data='{"role":"assistant","error":{"name":"aborted"}}' WHERE id='c'"#)
         XCTAssertTrue(try rows().isEmpty)
     }
+    func testAntigravityTitles() throws {
+        let folder = home.appendingPathComponent(".gemini/antigravity")
+        try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+        var rows = [Agent.antigravity,.cursor].map {
+            Activity(agent:$0,thread:"same",title:"fallback",project:"",phase:.running,date:Date())
+        }
+        ReadReceipts.loadAntigravityTitles(&rows,home:home)
+        XCTAssertEqual(rows.first?.title,"fallback")
+        var db:OpaquePointer?
+        XCTAssertEqual(sqlite3_open(folder.appendingPathComponent("conversation_summaries.db").path,&db),SQLITE_OK)
+        defer {sqlite3_close(db)}
+        let sql = "CREATE TABLE conversation_summaries(conversation_id,title); INSERT INTO conversation_summaries VALUES('same','  项目检查')"
+        XCTAssertEqual(sqlite3_exec(db,sql,nil,nil,nil),SQLITE_OK)
+        ReadReceipts.loadAntigravityTitles(&rows,home:home)
+        XCTAssertEqual(rows.map(\.title),["项目检查","fallback"])
+    }
     func testRoundTrip() throws {
         for agent in Agent.allCases where agent.configPath != nil {
             let i = Installer(agent,home:home)

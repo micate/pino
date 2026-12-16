@@ -110,6 +110,51 @@ final class SourceTests:XCTestCase {
         try emit("b",2,"cancelled")
         XCTAssertNil(row(.custom))
     }
+    func testGrokBuildGenerations() throws {
+        func emit(_ event:String,_ generation:String,_ status:String = "",parent:String = "") throws {
+            let payload:[String:Any] = ["hook_event_name":event,"conversation_id":"same",
+                "generation_id":generation,"status":status,"workspace_roots":["/private/Studio"],
+                "parent_tool_call_id":parent,"prompt":"SENSITIVE"]
+            try Hook.receive(JSONSerialization.data(withJSONObject:payload),source:"cursor",name:event,at:dir)
+        }
+        try emit("beforeSubmitPrompt","a")
+        try emit("beforeSubmitPrompt","b")
+        try emit("stop","a","completed")
+        try emit("sessionEnd","a")
+        try emit("stop","b","completed",parent:"nested")
+        XCTAssertEqual(row(.cursor)?.phase,.running)
+        XCTAssertEqual(row(.cursor)?.project,"Studio")
+        try emit("stop","b","completed")
+        try emit("beforeSubmitPrompt","b")
+        XCTAssertEqual(row(.cursor)?.phase,.done)
+        try emit("beforeSubmitPrompt","c")
+        try emit("stop","c","error")
+        XCTAssertNil(row(.cursor))
+    }
+
+    func testAntigravityExecution() throws {
+        func emit(_ event:String,_ execution:String,parent:String = "",error:String = "") throws {
+            let payload:[String:Any] = ["hookEventName":event,"conversationId":"same","executionId":execution,
+                "parentConversationId":parent,"rootConversationId":"","cwd":"","workspacePaths":["/tmp/App"],
+                "terminationReason":"TERMINAL_STEP_TYPE","fullyIdle":true,"error":error,"lastUserInput":"SENSITIVE"]
+            try Hook.receive(JSONSerialization.data(withJSONObject:payload),source:"antigravity",name:event,at:dir)
+        }
+        try emit("PreInvocation","child",parent:"other")
+        XCTAssertNil(row(.antigravity))
+        try emit("PreInvocation","a")
+        try emit("PreInvocation","b")
+        try emit("Stop","a")
+        XCTAssertEqual(row(.antigravity)?.phase,.running)
+        XCTAssertEqual(row(.antigravity)?.project,"App")
+        try emit("Stop","b")
+        XCTAssertEqual(row(.antigravity)?.phase,.done)
+        let data = try Data(contentsOf:dir.appendingPathComponent("Antigravity-same.json"))
+        XCTAssertNil(data.range(of:Data("SENSITIVE".utf8)))
+        try emit("PreInvocation","c")
+        try emit("Stop","c",error:"failed")
+        XCTAssertNil(row(.antigravity))
+    }
+
     func testConfig() throws {
         XCTAssertEqual(Set(Agent.allCases.map(\.key)).count,Agent.allCases.count)
         for agent in Agent.allCases where !agent.events.isEmpty {

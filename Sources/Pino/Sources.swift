@@ -1,6 +1,13 @@
 import Foundation
 
 extension Agent {
+    var displayName:String {
+        switch self {
+        case .claude: return "Claude"
+        case .cursor: return "Grok Build / Cursor"
+        default: return rawValue
+        }
+    }
     var key:String {
         switch self {
         case .qwenWork: return "qwen-work"
@@ -17,6 +24,7 @@ extension Agent {
     }
     var bundleID:String? {
         switch self {
+        case .claude,.cursor,.antigravity: return TaskHost.desktop[self]
         case .qoder: return "com.qoder.app"
         case .qwenWork: return "cn.qwenwork.desktop.mac"
         default: return nil
@@ -50,6 +58,7 @@ extension Agent {
     var hint:String {
         switch self {
         case .codex: return "只读访问本机会话"
+        case .claude: return "Cowork、Chat 只读本地记录 · Code 使用 Hook"
         case .custom: return "标准输入 · JSON v1"
         case .pi: return "安装 TypeScript 扩展"
         case .copilot: return "CLI 和 VS Code 共用 · 运行与完成"
@@ -65,6 +74,7 @@ extension Agent {
         if self == .pi {return data.range(of:Data("--event".utf8)) == nil ? "未检测到 Pino 扩展":"等待扩展事件"}
         guard let json = try? JSONSerialization.jsonObject(with:data) as? [String:Any] else {return "配置格式无法识别"}
         let hooks = json[self == .antigravity ? "pino" : "hooks"] as? [String:Any] ?? [:]
+        if self == .antigravity && hooks["enabled"] as? Bool == false {return "Pino Hook 已停用"}
         let count = events.filter { event in
             let groups = hooks[event] as? [[String:Any]] ?? []
             return groups.contains { group in

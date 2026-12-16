@@ -42,7 +42,11 @@ struct Activity: Identifiable, Codable, Equatable {
     var sequence: Int?
     var requests: Set<String>?
     var hostBundleID: String?
-    var id: String { agent.rawValue + ":" + thread }
+    var claudeMode:ClaudeMode?
+    var id: String {
+        if agent == .claude && !isClaudeCode {return sourceLabel + ":" + thread}
+        return agent.rawValue + ":" + thread
+    }
     var stamp: String { id + ":" + (turn.map { "turn:" + $0 } ?? String(Int64(date.timeIntervalSince1970*1000))) }
     var link: URL? {
         guard agent == .codex, UUID(uuidString: thread) != nil else { return nil }
@@ -132,11 +136,14 @@ struct LogCursor {
 }
 
 struct Snapshot {
+    var claudeSessions = [String:ClaudeSessions.Match]()
     var rows = [Activity]()
     var status = [Agent:String]()
 }
 
 final class Monitor {
+    private var claude = ClaudeSessions()
+    private var desktop = ClaudeDesktop()
     private var logs = [String:LogCursor]()
     private let root: URL
     init(root:URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex")) {
@@ -168,6 +175,13 @@ final class Monitor {
                 "最近事件 · " + $0.formatted(date:.abbreviated,time:.shortened)
             } ?? result.status[agent] ?? agent.connectionStatus
         }
+        result.claudeSessions = claude.resolve(&result.rows)
+        if enabled.contains(.claude) {
+            let local = desktop.scan()
+            result.rows += local
+            if !local.isEmpty {result.status[.claude] = "桌面记录 \(local.count) 条 · Code " + (result.status[.claude] ?? "")}
+        } else {desktop = ClaudeDesktop()}
+        ReadReceipts.loadAntigravityTitles(&result.rows)
         result.rows = ReadReceipts.filter(result.rows)
         return result
     }

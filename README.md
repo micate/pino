@@ -37,8 +37,9 @@
 | --- | --- | --- |
 | Codex | 只读本机会话库和日志 | 支持跳回对话，未写入日志的授权弹窗无法识别 |
 | 千问办公 | 优先只读本机会话库 | 已验证 2.6.0 的运行和完成状态，暂无法识别授权等待 |
-| Claude Code、Cursor、Qoder | 命令 Hook | Claude Code 可复制恢复命令，Cursor 可复制会话 ID，Qoder 桌面端可跳转到本地普通会话 |
-| GitHub Copilot、Antigravity、Gemini CLI | 命令 Hook | Copilot CLI 和 VS Code 共用配置 |
+| Claude | 本地只读和 Code Hook | Cowork 和有本地日志的 Chat 可直接开启，Code 另接 Hook。可尝试打开对应桌面会话（未实测），仅 Code 可复制恢复命令 |
+| Grok Build（Cursor）、Qoder | 命令 Hook | Grok Build 桌面端可尝试直达会话（未实测），Qoder 桌面端可跳转到本地普通会话 |
+| GitHub Copilot、Antigravity、Gemini CLI | 命令 Hook | Copilot CLI 和 VS Code 共用配置，Antigravity 可选用 macOS 辅助功能尝试定位已加载的会话（未实测） |
 | Pi | TypeScript 扩展 | 安装后重新加载扩展 |
 | 自定义工具 | 命令行传入 JSON 事件 | 可上报开始、等待、完成等状态 |
 

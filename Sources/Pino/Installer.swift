@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Darwin
 
 struct Installer {
@@ -18,7 +18,7 @@ struct Installer {
     var managed:Bool {FileManager.default.fileExists(atPath:receipt.path)}
     var template:Data {Data(Hook.config(agent).utf8)}
     var detected:Bool {
-        if let id = agent.bundleID, FileManager.default.fileExists(atPath:"/Applications/" + (id == "com.qoder.app" ? "Qoder":"QwenWorkCN") + ".app") {return true}
+        if let id = agent.bundleID, NSWorkspace.shared.urlForApplication(withBundleIdentifier:id) != nil {return true}
         return FileManager.default.fileExists(atPath:file.deletingLastPathComponent().path)
     }
     init(_ agent:Agent, home:URL = FileManager.default.homeDirectoryForCurrentUser) {

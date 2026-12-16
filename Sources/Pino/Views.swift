@@ -28,7 +28,7 @@ struct Badge: View {
             }
         }.frame(width:size,height:size)
             .clipShape(Circle())
-            .accessibilityLabel(agent.rawValue)
+            .accessibilityLabel(agent.displayName)
             .overlay {
                 if phase == .running && !dense {
                     Circle().trim(from:0,to:0.7).stroke(.blue,lineWidth:size == 16 ? 1.25 : 1.5)
@@ -86,7 +86,7 @@ struct TaskRow:View {
                 Badge(agent:row.agent,phase:row.phase,size:23,motion:store.motion)
                 VStack(alignment:.leading,spacing:1){
                     Text(store.title(row)).font(.system(size:13)).lineLimit(1)
-                    Text(store.privacy ? "内容已隐藏" : row.agent.rawValue+" · "+row.project)
+                    Text(store.privacy ? "内容已隐藏" : row.sourceLabel + (row.project.isEmpty ? "" : " · "+row.project))
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength:4)
@@ -101,7 +101,7 @@ struct TaskRow:View {
         }.buttonStyle(.plain)
             .contextMenu {
                 Button("复制会话 ID"){store.copySession(row)}
-                if row.agent == .claude {Button("复制恢复命令"){store.copySession(row,resume:true)}}
+                if row.isClaudeCode {Button("复制恢复命令"){store.copySession(row,resume:true)}}
                 if row.phase == .done {Button("标为已读"){store.mark([row])}}
             }
             .animation(store.motion && !reduceMotion ? .easeOut(duration:0.14) : nil,value:hover)
@@ -270,9 +270,9 @@ struct Island:View {
                 }.buttonStyle(.plain)
                     .matchedGeometryEffect(id:item.row.id,in:badgePositions,properties:.position)
                     .zIndex(-Double(items.firstIndex(of:item) ?? 0))
-                    .help("\(item.row.agent.rawValue) · \(item.count) 个任务")
+                    .help("\(item.row.agent.displayName) · \(item.count) 个任务")
                     .transition(.scale(scale:0.8).combined(with:.opacity))
-                    .accessibilityLabel(item.count == 1 ? store.title(item.row) : "\(item.row.agent.rawValue)，\(item.count) 个\(item.id.done ? "已完成未读" : "进行中")任务")
+                    .accessibilityLabel(item.count == 1 ? store.title(item.row) : "\(item.row.agent.displayName)，\(item.count) 个\(item.id.done ? "已完成未读" : "进行中")任务")
             }
             if strip.hidden > 0 {
                 let more = Text("+\(strip.hidden)").font(.system(size:10,weight:.semibold))
@@ -351,7 +351,7 @@ struct SourcesView:View {
         let installer = Installer(agent)
         do {
             try installer.apply(install:install)
-            if install {selection.insert(agent)} else {selection.remove(agent)}
+            if install {selection.insert(agent)} else if agent != .claude {selection.remove(agent)}
         } catch {
             message = error.localizedDescription
             failed = true
@@ -364,14 +364,14 @@ struct SourcesView:View {
                     Badge(agent:agent)
                     VStack(alignment:.leading){
                         HStack {
-                            Text(agent.rawValue)
+                            Text(agent.displayName)
                             if agent == .qwenWork && QwenSessions.available {Text("只读").font(.caption).foregroundStyle(.secondary)}
                             else if actions[agent] == "已发现" {Text("已发现").font(.caption).foregroundStyle(.secondary)}
                         }
                         Text(selection.contains(agent) ? status[agent] ?? agent.hint : agent == .qwenWork && QwenSessions.available ? "打开开关即可接入，无需 Hook" : agent.hint)
                             .font(.caption).foregroundStyle(.secondary)
                         if let path = agent.configPath, agent != .qwenWork || !QwenSessions.available {
-                            Text(path).font(.caption2).foregroundStyle(.secondary).textSelection(.enabled)
+                            Text(agent == .claude ? "Cowork、Chat 本地只读 · Code " + path : path).font(.caption2).foregroundStyle(.secondary).textSelection(.enabled)
                         }
                     }
                     Spacer()
@@ -381,7 +381,7 @@ struct SourcesView:View {
                         }.buttonStyle(.borderless)
                     } else if agent.configPath != nil {
                         let action = actions[agent] ?? "接入"
-                        Button(action == "已发现" ? "接入" : action) {
+                        Button((action == "已发现" ? "接入" : action) + (agent == .claude ? " Code" : "")) {
                             update(agent,install:action != "卸载")
                         }.buttonStyle(.borderless)
                         Menu {
@@ -399,7 +399,7 @@ struct SourcesView:View {
                             NSPasteboard.general.setString(Hook.config(agent),forType:.string)
                         }.buttonStyle(.borderless).help(agent.configPath ?? agent.hint)
                     }
-                Toggle(agent.rawValue,isOn:Binding(get:{selection.contains(agent)},set:{ on in
+                Toggle(agent.displayName,isOn:Binding(get:{selection.contains(agent)},set:{ on in
                     if on {selection.insert(agent)} else {selection.remove(agent)}
                 })).labelsHidden()
             }

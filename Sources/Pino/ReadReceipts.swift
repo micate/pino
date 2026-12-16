@@ -52,7 +52,7 @@ enum ReadReceipts {
             var db:OpaquePointer?, stmt:OpaquePointer?
             defer {sqlite3_finalize(stmt); sqlite3_close(db)}
             guard sqlite3_open_v2(support.appendingPathComponent(path).path,&db,SQLITE_OPEN_READONLY,nil) == SQLITE_OK else {continue}
-            if agent == .qoder { loadQoderTitles(&result,db:db) }
+            if agent == .qoder { loadTitles(&result,agent:agent,db:db,sql:"SELECT title FROM chat_sessions WHERE session_id=?") }
             guard sqlite3_prepare_v2(db,agent == .qoder ? qoder:qwen,-1,&stmt,nil) == SQLITE_OK else {continue}
             result.removeAll { row in
                 guard row.agent == agent, row.phase == .done else {return false}
@@ -75,11 +75,20 @@ enum ReadReceipts {
         return result
     }
 
-    private static func loadQoderTitles(_ rows:inout [Activity],db:OpaquePointer?) {
+    static func loadAntigravityTitles(_ rows:inout [Activity], home:URL = FileManager.default.homeDirectoryForCurrentUser) {
+        guard rows.contains(where:{$0.agent == .antigravity}) else {return}
+        let path = home.appendingPathComponent(".gemini/antigravity/conversation_summaries.db").path
+        var db:OpaquePointer?
+        defer {sqlite3_close(db)}
+        guard sqlite3_open_v2(path,&db,SQLITE_OPEN_READONLY,nil) == SQLITE_OK else {return}
+        loadTitles(&rows,agent:.antigravity,db:db,sql:"SELECT title FROM conversation_summaries WHERE conversation_id=?")
+    }
+
+    private static func loadTitles(_ rows:inout [Activity],agent:Agent,db:OpaquePointer?,sql:String) {
         var stmt:OpaquePointer?
         defer {sqlite3_finalize(stmt)}
-        guard sqlite3_prepare_v2(db,"SELECT title FROM chat_sessions WHERE session_id=?",-1,&stmt,nil) == SQLITE_OK else {return}
-        for i in rows.indices where rows[i].agent == .qoder {
+        guard sqlite3_prepare_v2(db,sql,-1,&stmt,nil) == SQLITE_OK else {return}
+        for i in rows.indices where rows[i].agent == agent {
             sqlite3_reset(stmt)
             guard sqlite3_bind_text(stmt,1,rows[i].thread,-1,unsafeBitCast(-1,to:sqlite3_destructor_type.self)) == SQLITE_OK,
                   sqlite3_step(stmt) == SQLITE_ROW, let raw = sqlite3_column_text(stmt,0),

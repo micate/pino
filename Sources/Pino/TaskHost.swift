@@ -28,6 +28,12 @@ enum TaskHost {
         return nil
     }
 
+    static func cursorLink(_ row:Activity) -> URL? {
+        // Grok Build 3.34.23 uses the Hook conversation_id as the composer ID.
+        guard row.agent == .cursor, target(row) == desktop[.cursor], Hook.valid(row.thread) else {return nil}
+        return URL(string:"cursor://anysphere.cursor-deeplink/agent?id=" + row.thread)
+    }
+
     static func target(_ row:Activity) -> String? {
         if let id = row.hostBundleID, supported.contains(id) {return id}
         return desktop[row.agent]

@@ -21,6 +21,7 @@ final class Store: ObservableObject {
     private let defaults = UserDefaults.standard
     private var read:Set<String>
     private let monitor = Monitor()
+    private var claudeSessions = [String:ClaudeSessions.Match]()
     private let worker = DispatchQueue(label:"dev.micate.Pino.scan",qos:.utility)
     private var busy = false
     var changed:()->Void = {}
@@ -54,6 +55,7 @@ final class Store: ObservableObject {
         }
     }
     private func apply(_ snapshot:Snapshot) {
+        claudeSessions = snapshot.claudeSessions
         if status != snapshot.status {status = snapshot.status}
         for agent in enabled where defaults.object(forKey:"since."+agent.rawValue) == nil {
             defaults.set(Date(),forKey:"since."+agent.rawValue)
@@ -82,16 +84,18 @@ final class Store: ObservableObject {
         changed()
     }
     func title(_ row:Activity) -> String {
-        privacy ? row.agent.rawValue+" · "+row.thread.suffix(6) : row.title
+        privacy ? row.sourceLabel+" · "+row.thread.suffix(6) : row.title
     }
     func open(_ row:Activity) {
-        if let url = ReadReceipts.qoderLink(row),
-           let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier:TaskHost.qoder) {
+        let claudeLink = row.claudeDesktopLink ?? claudeSessions[row.thread]?.link(for:row)
+        if let url = claudeLink ?? TaskHost.cursorLink(row) ?? ReadReceipts.qoderLink(row),
+           let bundle = TaskHost.desktop[row.agent],
+           let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier:bundle) {
             NSWorkspace.shared.open([url],withApplicationAt:app,configuration:.init()) { [weak self] _,error in
                 DispatchQueue.main.async {
                     guard let self else {return}
                     if error != nil {self.activateHost(row); return}
-                    // Launch Services cannot confirm navigation. Wait for Qoder's read receipt.
+                    // Launch Services cannot confirm navigation. Only Qoder supplies a read receipt.
                     self.expanded = false
                     self.changed()
                 }
@@ -116,26 +120,27 @@ final class Store: ObservableObject {
         NSWorkspace.shared.openApplication(at:app,configuration:.init()) { [weak self] app,error in
             DispatchQueue.main.async {
                 guard let self else {return}
-                guard app != nil, error == nil else {self.showCopyDialog(row); return}
+                guard let app, error == nil else {self.showCopyDialog(row); return}
                 self.expanded = false
                 self.changed()
+                if row.agent == .antigravity {AntigravityNavigation.select(row.thread,in:app)}
             }
         }
     }
     func copySession(_ row:Activity, resume:Bool = false) {
-        let command = resume && row.agent == .claude && Hook.valid(row.thread) ? "claude --resume " : ""
+        let command = resume && row.isClaudeCode && Hook.valid(row.thread) ? "claude --resume " : ""
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(command+row.thread,forType:.string)
     }
     private func showCopyDialog(_ row:Activity) {
         let alert = NSAlert()
-        alert.messageText = row.agent.rawValue
-        alert.informativeText = row.agent == .claude ? "在对应项目终端中执行恢复命令。" : "无法直接定位此会话，可复制会话 ID。"
-        alert.addButton(withTitle:row.agent == .claude ? "复制恢复命令" : "复制会话 ID")
+        alert.messageText = row.agent.displayName
+        alert.informativeText = row.isClaudeCode ? "在对应项目终端中执行恢复命令。" : "无法直接定位此会话，可复制会话 ID。"
+        alert.addButton(withTitle:row.isClaudeCode ? "复制恢复命令" : "复制会话 ID")
         alert.addButton(withTitle:"取消")
         NSApp.activate(ignoringOtherApps:true)
         if alert.runModal() == .alertFirstButtonReturn {
-            copySession(row,resume:row.agent == .claude)
+            copySession(row,resume:row.isClaudeCode)
         }
     }
 }

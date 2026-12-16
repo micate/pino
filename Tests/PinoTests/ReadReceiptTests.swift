@@ -17,6 +17,65 @@ final class ReadReceiptTests:XCTestCase {
     func item(_ agent:Agent) -> Activity {
         Activity(agent:agent,thread:"s",title:"",project:"",phase:.done,date:date,turn:"a")
     }
+    func testClaudeDesktopCode() throws {
+        let org = home.appendingPathComponent("account/org")
+        try FileManager.default.createDirectory(at:org,withIntermediateDirectories:true)
+        func write(_ name:String,_ json:String) throws {
+            try Data(json.utf8).write(to:org.appendingPathComponent(name + ".json"),options:.atomic)
+        }
+        try write("local_abc",#"{"sessionId":"local_abc","cliSessionId":"s","title":"  修正布局\n备注"}"#)
+        var desktop = item(.claude)
+        desktop.hostBundleID = "com.anthropic.claudefordesktop"
+        var terminal = desktop
+        terminal.hostBundleID = "com.apple.Terminal"
+        var rows = [desktop,terminal,item(.cursor)]
+        func resolve() -> ClaudeSessions.Match? {
+            var sessions = ClaudeSessions()
+            return sessions.resolve(&rows,root:home)["s"]
+        }
+        let match = try XCTUnwrap(resolve())
+        XCTAssertEqual(rows.map(\.title),["修正布局","",""])
+        XCTAssertEqual(match.link(for:desktop)?.absoluteString,"claude://code/continue?session=local_abc")
+        XCTAssertNil(match.link(for:terminal))
+        XCTAssertNil(match.link(for:item(.cursor)))
+        try write("local_s",#"{"sessionId":"local_s"}"#)
+        XCTAssertNil(resolve())
+        try write("local_abc",#"{"sessionId":"local_abc","cliSessionId":"s","isArchived":true}"#)
+        XCTAssertNil(match.link(for:desktop))
+        XCTAssertEqual(resolve()?.link(for:desktop)?.absoluteString,"claude://code/continue?session=local_s")
+        try write("local_s",#"{"sessionId":"local_other","cliSessionId":"s"}"#)
+        XCTAssertNil(resolve())
+    }
+
+    func testAntigravityConversationLinks() throws {
+        let base = "https://127.0.0.1:51230"
+        let hub = try XCTUnwrap(URL(string:base + "/c/old"))
+        func matches(_ value:String) throws -> Bool {
+            AntigravityNavigation.matches(try XCTUnwrap(URL(string:value)),document:hub,thread:"abc-123")
+        }
+        XCTAssertTrue(try matches(base + "/c/abc-123"))
+        XCTAssertTrue(try matches(base + "/c/abc-123?project=studio"))
+        for suffix in ["/c/abc-1234","/c/abc-123/other","/c/abc-123?prompt=go","/c/abc-123#other","/c/abc-123+other"] {
+            XCTAssertFalse(try matches(base + suffix))
+        }
+        XCTAssertFalse(try matches("https://127.0.0.1:51231/c/abc-123"))
+        XCTAssertFalse(try matches("https://example.com/c/abc-123"))
+    }
+    func testGrokBuildConversationLink() {
+        func link(_ id:String,host:String? = nil) -> URL? {
+            TaskHost.cursorLink(Activity(agent:.cursor,thread:id,title:"",project:"",phase:.done,
+                                         date:date,turn:"generation",hostBundleID:host))
+        }
+        let id = "ab123456-7890-1234-5678-1234567890ab"
+        XCTAssertEqual(link(id)?.absoluteString,"cursor://anysphere.cursor-deeplink/agent?id=" + id)
+        XCTAssertEqual(link(id,host:"com.todesktop.230313mzl4w4u92"),link(id))
+        XCTAssertNil(link(id,host:"com.apple.Terminal"))
+        for invalid in ["","abc&prompt=example","../chat","a#b","a%20b"] {
+            XCTAssertNil(link(invalid))
+        }
+        XCTAssertNil(TaskHost.cursorLink(item(.antigravity)))
+        XCTAssertNil(TaskHost.cursorLink(item(.qoder)))
+    }
     func testTaskHostSelection() throws {
         XCTAssertEqual(TaskHost.target(item(.qwenWork)),"cn.qwenwork.desktop.mac")
         XCTAssertEqual(TaskHost.target(item(.qoder)),"com.qoder.app")
