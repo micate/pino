@@ -3,19 +3,20 @@
     <channel>
         <title>Pino</title>
         <item>
-            <title>0.3.2</title>
-            <pubDate>Tue, 15 Dec 2026 20:15:50 +0800</pubDate>
-            <sparkle:version>5</sparkle:version>
-            <sparkle:shortVersionString>0.3.2</sparkle:shortVersionString>
+            <title>0.4.0</title>
+            <pubDate>Wed, 16 Dec 2026 11:35:33 +0800</pubDate>
+            <sparkle:version>6</sparkle:version>
+            <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <description><![CDATA[<ul>
-  <li>修复外接显示器等无刘海屏幕上悬浮条偏移、单侧留白过多的问题。</li>
-  <li>点击 Qoder 的本地普通任务可直接回到对应会话。</li>
-  <li>无法直接跳转时，Pino 会尝试打开对应应用或识别到的终端。仅打开应用不会清除未读提醒。</li>
-  <li>在任务列表中右键可复制会话 ID，Claude Code 还可复制恢复命令。无需重新安装 Hook 或授予新权限。</li>
+  <li>Claude 统一展示 Code、Cowork 和有本地日志的 Chat 任务。已开启 Claude Code 的用户会沿用原开关，并开始只读检查本地桌面记录。仅在云端的 Chat 暂不支持。</li>
+  <li>点击 Claude 和 Grok Build（Cursor）桌面任务可尝试打开对应会话。已有 Code 和 Cursor 用户无需重新安装 Hook。</li>
+  <li>Antigravity 可显示本地会话标题。若要尝试定位已加载的会话，可在「系统设置 → 隐私与安全性 → 辅助功能」中授权 Pino。不授权仍可唤起应用。</li>
+  <li>改进 Grok Build 和 Antigravity 对子任务、重复事件和跨轮次结束事件的处理。以上客户端适配尚未实机验证。</li>
+  <li>无刘海屏幕上的悬浮条按整体宽度居中。</li>
 </ul>
 ]]></description>
-            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.3.2.zip" length="3252663" type="application/octet-stream" sparkle:edSignature="0L5xQ6U4s25P9D4Q0hnWXHxyRjlbi7bWWSfvTG/leTz7tOz2RoOyVTEGBaahZ4bu2ykarli/DCjHppKVMmSRCA=="/>
+            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.4.0.zip" length="3370314" type="application/octet-stream" sparkle:edSignature="OhX3vW21jLZI4FGpkhTcSK0jToS9N1jd1/hgVz4H/hYdorUTzgfiI4nywYS0jRxjmXCSvNMvIoubd437hKuJCg=="/>
         </item>
     </channel>
 </rss>
