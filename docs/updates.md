@@ -14,6 +14,8 @@ Sparkle 从 `updates` 分支读取 `appcast.xml`，与本机版本比较。确�
 
 构建时会把所有说明打包进应用。「设置 → 更新 → 更新日志」按版本号从新到旧展示，支持离线阅读。发布脚本只把当前版本的说明嵌入 appcast.xml，供 Sparkle 更新窗口展示。若缺少当前版本的说明或嵌入失败，发布会停止。
 
+官网的[更新日志](https://micate.github.io/pino/changelog.html)也使用这些片段。修改后在仓库根目录运行 `bash changelog.sh > docs/changelog.html`，将生成的页面与版本说明一起提交。发布脚本会检查两者是否一致。发版后按下方步骤同步 gh-pages，并检查最新版本的链接。
+
 ## 发布新版本
 
 `main` 存放源码，`updates` 存放更新列表和各版本的 ZIP。普通的 `git push` 不会发布更新。发布时无需切换分支或手动上传压缩包。

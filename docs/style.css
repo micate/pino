@@ -67,6 +67,17 @@ em {margin-left:auto;font:11px system-ui;color:var(--color)}
 html {scroll-behavior:smooth;scroll-padding-top:68px}
 h2 {font-size:clamp(26px,3vw,38px);letter-spacing:-.04em}
 main {background:#f5f5f7;color:#1d1d1f}
+.history {width:min(850px,88%);margin:36px auto 72px;background:transparent;color:inherit}
+.history h1 {font-size:clamp(36px,5vw,56px);margin-bottom:44px}
+.history section {display:grid;grid-template-columns:140px 1fr;gap:16px;padding:32px 0;border-top:1px solid #10273726}
+.history h2 {font-size:24px;letter-spacing:0}
+.history ul {margin:0;padding-left:1.2em}
+.history li+li {margin-top:12px}
+.history li::marker {color:#7696a5}
+@media(max-width:680px) {
+  .history {margin-top:0}
+  .history section {grid-template-columns:1fr}
+}
 .wrap {width:min(1040px,88%);margin:auto}
 main h2 {font-size:clamp(42px,5vw,72px);line-height:1.11;letter-spacing:-.05em}
 .showcase {background:linear-gradient(#0b2836,#070e14 34%,#050607);color:#fafafa;padding:clamp(88px,10vw,150px) 0}

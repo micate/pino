@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- 由 changelog.sh 生成，请编辑 release-notes 下的版本说明。 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>更新日志 · Pino</title>
+  <link rel="icon" href="assets/pino.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="assets/pino.png" alt="">Pino</a>
+    <nav>
+      <a href="./">返回首页</a>
+      <a href="https://raw.githubusercontent.com/micate/pino/updates/Pino.zip">下载最新版 ↓</a>
+    </nav>
+  </header>
+  <main class="history">
+    <h1>更新日志</h1>
+    <section id="v0.4.0">
+      <h2><a href="#v0.4.0">v0.4.0</a></h2>
+      <ul>
+        <li>Claude 统一展示 Code、Cowork 和有本地日志的 Chat 任务。已开启 Claude Code 的用户会沿用原开关，并开始只读检查本地桌面记录。仅在云端的 Chat 暂不支持。</li>
+        <li>点击 Claude 和 Grok Build（Cursor）桌面任务可尝试打开对应会话。已有 Code 和 Cursor 用户无需重新安装 Hook。</li>
+        <li>Antigravity 可显示本地会话标题。若要尝试定位已加载的会话，可在「系统设置 → 隐私与安全性 → 辅助功能」中授权 Pino。不授权仍可唤起应用。</li>
+        <li>改进 Grok Build 和 Antigravity 对子任务、重复事件和跨轮次结束事件的处理。以上客户端适配尚未实机验证。</li>
+        <li>无刘海屏幕上的悬浮条按整体宽度居中。</li>
+      </ul>
+    </section>
+    <section id="v0.3.2">
+      <h2><a href="#v0.3.2">v0.3.2</a></h2>
+      <ul>
+        <li>修复外接显示器等无刘海屏幕上悬浮条偏移、单侧留白过多的问题。</li>
+        <li>点击 Qoder 的本地普通任务可直接回到对应会话。</li>
+        <li>无法直接跳转时，Pino 会尝试打开对应应用或识别到的终端。仅打开应用不会清除未读提醒。</li>
+        <li>在任务列表中右键可复制会话 ID，Claude Code 还可复制恢复命令。无需重新安装 Hook 或授予新权限。</li>
+      </ul>
+    </section>
+    <section id="v0.3.1">
+      <h2><a href="#v0.3.1">v0.3.1</a></h2>
+      <ul>
+        <li>千问办公和 Qoder 现在优先显示本机会话标题，找不到标题时仍显示会话 ID 片段。</li>
+        <li>Pi 支持显示已命名的会话。请更新并重新加载 Pino 的 Pi 扩展，名称会随事件保存在本机。</li>
+      </ul>
+    </section>
+    <section id="v0.3.0">
+      <h2><a href="#v0.3.0">v0.3.0</a></h2>
+      <ul>
+        <li>在 Qoder 或千问办公中读完最新回复后，Pino 会自动清除对应的未读提醒。</li>
+        <li>优化悬浮条的徽标间距和数量显示，多项任务同时运行时更容易看清状态。</li>
+      </ul>
+    </section>
+    <section id="v0.2.0">
+      <h2><a href="#v0.2.0">v0.2.0</a></h2>
+      <ul>
+        <li>支持从菜单栏检查更新，也可以开启每日检查和自动下载安装。</li>
+        <li>提供同时支持 Apple 芯片和 Intel Mac 的通用安装包。</li>
+      </ul>
+    </section>
+    <section id="v0.1.0">
+      <h2><a href="#v0.1.0">v0.1.0</a></h2>
+      <ul>
+        <li>首次发布 Pino，可从屏幕顶部查看任务状态和完成提醒。</li>
+      </ul>
+    </section>
+  </main>
+  <footer><b>Pino for macOS</b><a href="https://github.com/micate/pino">GitHub ↗</a><a href="https://github.com/micate/pino/issues">反馈问题 ↗</a></footer>
+</body>
+</html>

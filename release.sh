@@ -7,13 +7,17 @@ build=$(plutil -extract CFBundleVersion raw Info.plist)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[1-9][0-9]*$ ]]
 notes="release-notes/$version.html"
 latest=https://raw.githubusercontent.com/micate/pino/updates/Pino.zip
-for page in README.md docs/index.html; do
+for page in README.md docs/index.html docs/changelog.html; do
     if ! grep -Fq "$latest" "$page" || grep -Eq 'Pino-[0-9.]+\.zip' "$page"; then
         echo "$page 请统一使用 $latest 下载最新版" >&2
         exit 1
     fi
 done
 [[ -s "$notes" ]] || { echo "请先填写 $notes" >&2; exit 1; }
+bash changelog.sh | diff -u docs/changelog.html - || {
+    echo "请运行 bash changelog.sh > docs/changelog.html 并提交官网更新日志" >&2
+    exit 1
+}
 swift test
 bash build.sh --universal
 app=dist/release/Pino.app

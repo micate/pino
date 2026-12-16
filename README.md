@@ -11,6 +11,7 @@
 <p align="center">
   <a href="https://micate.github.io/pino/">项目主页</a> ·
   <a href="https://raw.githubusercontent.com/micate/pino/updates/Pino.zip"><strong>下载最新版</strong></a> ·
+  <a href="https://micate.github.io/pino/changelog.html">更新日志</a> ·
   <a href="https://github.com/micate/pino/tree/updates">所有版本</a> ·
   <a href="docs/updates.md">更新与发布说明</a>
 </p>
