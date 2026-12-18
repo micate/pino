@@ -3,20 +3,16 @@
     <channel>
         <title>Pino</title>
         <item>
-            <title>0.4.0</title>
-            <pubDate>Wed, 16 Dec 2026 11:35:33 +0800</pubDate>
-            <sparkle:version>6</sparkle:version>
-            <sparkle:shortVersionString>0.4.0</sparkle:shortVersionString>
+            <title>0.4.1</title>
+            <pubDate>Fri, 18 Dec 2026 14:53:13 +0800</pubDate>
+            <sparkle:version>7</sparkle:version>
+            <sparkle:shortVersionString>0.4.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <description><![CDATA[<ul>
-  <li>Claude 统一展示 Code、Cowork 和有本地日志的 Chat 任务。已开启 Claude Code 的用户会沿用原开关，并开始只读检查本地桌面记录。仅在云端的 Chat 暂不支持。</li>
-  <li>点击 Claude 和 Grok Build（Cursor）桌面任务可尝试打开对应会话。已有 Code 和 Cursor 用户无需重新安装 Hook。</li>
-  <li>Antigravity 可显示本地会话标题。若要尝试定位已加载的会话，可在「系统设置 → 隐私与安全性 → 辅助功能」中授权 Pino。不授权仍可唤起应用。</li>
-  <li>改进 Grok Build 和 Antigravity 对子任务、重复事件和跨轮次结束事件的处理。以上客户端适配尚未实机验证。</li>
-  <li>无刘海屏幕上的悬浮条按整体宽度居中。</li>
+  <li>修复 Codex 自动任务完成后，应用内没有未读标记，Pino 却将会话列为「已完成 · 未读」的问题。运行中的任务仍会正常显示。</li>
 </ul>
 ]]></description>
-            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.4.0.zip" length="3370314" type="application/octet-stream" sparkle:edSignature="OhX3vW21jLZI4FGpkhTcSK0jToS9N1jd1/hgVz4H/hYdorUTzgfiI4nywYS0jRxjmXCSvNMvIoubd437hKuJCg=="/>
+            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.4.1.zip" length="3371818" type="application/octet-stream" sparkle:edSignature="Mb5KP1RwsbX7k8izajieXmfjlv1HtYT9/cgCGJRaVdDnhOy36OxMCefY6ZUeV6UqEVrAbT4AWXQSsIsEk8x3Bw=="/>
         </item>
     </channel>
 </rss>
