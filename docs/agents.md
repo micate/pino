@@ -10,7 +10,7 @@ dist/Pino.app/Contents/MacOS/Pino --check
 
 task_started 表示运行，request_user_input 函数调用表示等待，匹配的返回值恢复运行。task_complete 才进入完成列表，turn_aborted 不计完成。未写入日志的授权弹窗无法识别。首次接入之前完成的任务不会显示。
 
-每次扫描都只读查询 Codex 的 thread_read_receipts。仅在 last_published_turn 与完成记录的 turn_id 一致，且 first_unread_turn 为空时自动移除。回执缺失、版本不兼容或使用 Claude Code、Cursor 时，保留 Pino 自身的已读逻辑。点击任务通过 `codex://threads/<id>` 请求系统打开对话，系统接受请求即视为已读。「全部已读」只清理 Pino 的记录。具体跳转取决于已安装客户端。私有日志格式变化时可能需要更新适配器。
+每次扫描都只读查询 Codex 的 thread_read_receipts。普通会话仅在 last_published_turn 与完成记录的 turn_id 一致，且 first_unread_turn 为空时自动移除。能读取回执表和会话来源时，自动任务和代理创建的会话（automation、agent_created_thread）只有在 first_unread_turn 非空时才列入「已完成 · 未读」。运行中和等待确认的任务不受影响。点击任务通过 `codex://threads/<id>` 请求系统打开对话，系统接受请求即视为已读。「全部已读」只清理 Pino 的记录。具体跳转取决于已安装客户端。私有日志格式变化时可能需要更新适配器。
 
 ## 各工具的接入配置、备份与修复
 

@@ -196,16 +196,19 @@ final class Monitor {
         defer { sqlite3_finalize(stmt) }
         // A receipt for an earlier turn must never clear a newer completion.
         // Older Codex installations can lack the receipt table altogether.
+        let hasSource = sqlite3_table_column_metadata(db,nil,"threads","thread_source",nil,nil,nil,nil,nil) == SQLITE_OK
         func query(receipts: Bool) -> String {
-            let readID = receipts ? "CASE WHEN r.first_unread_turn IS NULL THEN r.last_published_turn END" : "NULL"
+            let receipt = receipts ? "r.first_unread_turn,r.last_published_turn" : "NULL,NULL"
+            let source = hasSource ? "t.thread_source" : "NULL"
             let join = receipts ? "LEFT JOIN thread_read_receipts r ON r.thread_id = t.id" : ""
             return """
-            SELECT t.id,t.rollout_path,substr(coalesce(nullif(t.name,''),t.title,''),1,100),t.cwd,\(readID)
+            SELECT t.id,t.rollout_path,substr(coalesce(nullif(t.name,''),t.title,''),1,100),t.cwd,\(receipt),\(source)
             FROM threads t \(join) WHERE t.archived=0 AND t.agent_role IS NULL
             ORDER BY t.updated_at DESC LIMIT 64
             """
         }
-        if sqlite3_prepare_v2(db,query(receipts:true),-1,&stmt,nil) != SQLITE_OK {
+        let receiptsAvailable = sqlite3_prepare_v2(db,query(receipts:true),-1,&stmt,nil) == SQLITE_OK
+        if !receiptsAvailable {
             guard sqlite3_prepare_v2(db,query(receipts:false),-1,&stmt,nil) == SQLITE_OK else {
                 throw CocoaError(.fileReadCorruptFile)
             }
@@ -224,8 +227,12 @@ final class Monitor {
             do { try logs[file,default:LogCursor()].update(file) } catch { continue }
             guard let turn = logs[file]?.turn, let phase = turn.phase,
                   phase == .done || modified.timeIntervalSinceNow > -21600 else { continue }
-            let readID = column(4)
-            if phase == .done, !readID.isEmpty, turn.completedID == readID {continue}
+            if phase == .done, column(4).isEmpty {
+                // Scheduled heartbeats can run in agent-created threads without publishing a reply.
+                if receiptsAvailable && ["automation","agent_created_thread"].contains(column(6)) {continue}
+                let readID = column(5)
+                if !readID.isEmpty, turn.completedID == readID {continue}
+            }
             let title = column(2).split(separator:"\n").first.map(String.init) ?? "Codex 会话"
             rows.append(Activity(agent:.codex,thread:column(0),title:title,
                                  project:URL(fileURLWithPath:column(3)).lastPathComponent,phase:phase,date:turn.date))

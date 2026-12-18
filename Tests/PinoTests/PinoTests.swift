@@ -74,6 +74,19 @@ final class PinoTests:XCTestCase {
         XCTAssertEqual(count(),1)
         sql("UPDATE thread_read_receipts SET first_unread_turn=NULL")
         XCTAssertEqual(count(),0)
+        sql("ALTER TABLE threads ADD COLUMN thread_source TEXT")
+        sql("DELETE FROM thread_read_receipts")
+        sql("UPDATE threads SET thread_source='user'")
+        XCTAssertEqual(count(),1)
+        for source in ["automation","agent_created_thread"] {
+            sql("UPDATE threads SET thread_source='\(source)'")
+            XCTAssertEqual(count(),0)
+            sql("INSERT INTO thread_read_receipts VALUES('id','latest','latest')")
+            XCTAssertEqual(count(),1)
+            sql("UPDATE thread_read_receipts SET first_unread_turn=NULL")
+            XCTAssertEqual(count(),0)
+            sql("DELETE FROM thread_read_receipts")
+        }
         try Data((line.replacingOccurrences(of:"task_complete",with:"task_started")+"\n").utf8).write(to:file)
         XCTAssertEqual(monitor.scan([.codex]).rows.first?.phase,.running)
     }
