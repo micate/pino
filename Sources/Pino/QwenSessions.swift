@@ -44,8 +44,8 @@ enum QwenSessions {
             let date = Date(timeIntervalSince1970:Double(done ? completed : sqlite3_column_int64(stmt,2))/1000)
             guard now.timeIntervalSince(date) < (done ? 604800 : 21600) else {continue}
             let title = Activity.displayTitle(value(7))
-            rows.append(Activity(agent:.qwenWork,thread:id,title:title ?? ("千问办公 · " + id.suffix(8)),
-                                 project:"本机会话",phase:done ? .done:.running,date:date,turn:value(1)))
+            rows.append(Activity(agent:.qwenWork,thread:id,title:title ?? (Agent.qwenWork.displayName + " · " + id.suffix(8)),
+                                 project:L("本机会话"),phase:done ? .done:.running,date:date,turn:value(1)))
         }
     }
 }

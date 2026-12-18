@@ -11,7 +11,11 @@ final class AppUpdates: NSObject, SPUUpdaterDelegate, NSMenuItemValidation, Obse
         startingUpdater: false, updaterDelegate: self, userDriverDelegate: nil)
     private var updater: SPUUpdater { controller.updater }
     private var installNow: (() -> Void)?
-    let menuItem = NSMenuItem(title: "检查更新…", action: #selector(checkOrInstall), keyEquivalent: "")
+    private var updateAvailable = false
+    func refreshTitle() {
+        menuItem.title = L(updateAvailable ? "立即更新" : "检查更新…")
+    }
+    let menuItem = NSMenuItem(title: L("检查更新…"), action: #selector(checkOrInstall), keyEquivalent: "")
 
     func start() {
         menuItem.target = self
@@ -46,13 +50,15 @@ final class AppUpdates: NSObject, SPUUpdaterDelegate, NSMenuItemValidation, Obse
     }
 
     func updater(_ updater: SPUUpdater, didFindValidUpdate item: SUAppcastItem) {
-        menuItem.title = "立即更新"
+        updateAvailable = true
+        refreshTitle()
     }
 
     func updater(_ updater: SPUUpdater, willInstallUpdateOnQuit item: SUAppcastItem,
                  immediateInstallationBlock handler: @escaping () -> Void) -> Bool {
         installNow = handler
-        menuItem.title = "立即更新"
+        updateAvailable = true
+        refreshTitle()
         return true
     }
 
@@ -66,7 +72,8 @@ final class AppUpdates: NSObject, SPUUpdaterDelegate, NSMenuItemValidation, Obse
 
     private func reset() {
         installNow = nil
-        menuItem.title = "检查更新…"
+        updateAvailable = false
+        refreshTitle()
     }
 }
 
@@ -75,15 +82,15 @@ struct UpdateOptions: View {
     @State private var showingHistory = false
 
     var body: some View {
-        Toggle("每天检查更新", isOn: $updates.dailyChecks)
-        Toggle("自动下载并安装更新", isOn: $updates.automaticInstall)
-        Button("更新日志") { showingHistory = true }
+        Toggle(L("每天检查更新"), isOn: $updates.dailyChecks)
+        Toggle(L("自动下载并安装更新"), isOn: $updates.automaticInstall)
+        Button(L("更新日志")) { showingHistory = true }
             .sheet(isPresented: $showingHistory) {
                 VStack(spacing: 0) {
                     HStack {
-                        Text("更新日志").font(.headline)
+                        Text(L("更新日志")).font(.headline)
                         Spacer()
-                        Button("完成") { showingHistory = false }
+                        Button(L("完成")) { showingHistory = false }
                             .keyboardShortcut(.defaultAction)
                     }.padding()
                     Divider()
@@ -114,7 +121,7 @@ private struct ReleaseHistory: NSViewRepresentable {
             ul { padding-left: 20px; margin: 0; }
             li { margin-bottom: 6px; }
             </style>
-            \(sections.isEmpty ? "暂无更新日志" : sections.joined())
+            \(sections.isEmpty ? L("暂无更新日志") : sections.joined())
             """, baseURL: nil)
         return view
     }

@@ -78,7 +78,9 @@ final class Application:NSObject, NSApplicationDelegate, NSWindowDelegate {
         item.button?.image = menuIcon()
         let menu = NSMenu()
         func add(_ name:String,_ action:Selector,_ key:String = "") {
-            menu.addItem(withTitle:name,action:action,keyEquivalent:key).target = self
+            let entry = menu.addItem(withTitle:L(name),action:action,keyEquivalent:key)
+            entry.target = self
+            entry.representedObject = name
         }
         add("显示任务",#selector(showTasks))
         add("设置…",#selector(settings),",")
@@ -91,6 +93,7 @@ final class Application:NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         add("退出 Pino",#selector(quit),"q")
         item.menu = menu
+        NotificationCenter.default.addObserver(self, selector:#selector(languageChanged), name:.pinoLanguageChanged, object:nil)
 
         panel.level = .init(rawValue:NSWindow.Level.statusBar.rawValue+1)
         panel.backgroundColor = .clear
@@ -119,6 +122,23 @@ final class Application:NSObject, NSApplicationDelegate, NSWindowDelegate {
         if store.ready {render();store.refresh()} else {welcome()}
         timer = Timer.scheduledTimer(withTimeInterval:2,repeats:true){[weak self] _ in self?.store.refresh()}
         timer?.tolerance = 0.4
+    }
+
+    @MainActor @objc private func languageChanged() {
+        for entry in item.menu?.items ?? [] {
+            if let key = entry.representedObject as? String { entry.title = L(key) }
+        }
+        updates?.refreshTitle()
+        store.objectWillChange.send()
+        store.refresh()
+        preferences?.title = L("设置")
+        if let tabs = preferences?.contentViewController as? NSTabViewController {
+            for tab in tabs.tabViewItems {
+                guard let key = tab.identifier as? String else { continue }
+                tab.label = L(key)
+                tab.image?.accessibilityDescription = tab.label
+            }
+        }
     }
 
     @objc func render(){
@@ -215,11 +235,12 @@ final class Application:NSObject, NSApplicationDelegate, NSWindowDelegate {
                 if page == .updates && updates == nil { continue }
                 let view = Preferences(store:store,page:page,updates:updates).onExitCommand{[weak self] in self?.preferences?.close()}
                 let item = NSTabViewItem(viewController:NSHostingController(rootView:view))
-                item.label = page.rawValue
-                item.image = NSImage(systemSymbolName:page.symbol,accessibilityDescription:page.rawValue)
+                item.identifier = page.rawValue
+                item.label = L(page.rawValue)
+                item.image = NSImage(systemSymbolName:page.symbol,accessibilityDescription:L(page.rawValue))
                 tabs.addTabViewItem(item)
             }
-            let win = window("设置",tabs)
+            let win = window(L("设置"),tabs)
             win.toolbarStyle = .preference
             win.setContentSize(NSSize(width:540,height:460))
             win.center()
@@ -261,7 +282,7 @@ if args.first == "--install" || args.first == "--uninstall" {
         var enabled = Set(prefs.stringArray(forKey:"agents") ?? ["Codex"])
         if install {enabled.insert(agent.rawValue)} else {enabled.remove(agent.rawValue)}
         prefs.set(Array(enabled),forKey:"agents")
-        print(agent.displayName,install ? "已接入":"已卸载",local ? "只读模式":agent.connectionStatus)
+        print(agent.displayName,L(install ? "已接入":"已卸载"),local ? L("只读模式"):agent.connectionStatus)
         exit(0)
     } catch {
         print(error.localizedDescription)
@@ -288,15 +309,17 @@ if args.first == "--check-agents" {
     let snapshot = Monitor().scan(Set(Agent.allCases.filter{$0 != .codex}))
     for agent in Agent.allCases where agent != .codex {
         let rows = snapshot.rows.filter{$0.agent == agent}
-        print(agent.displayName,snapshot.status[agent] ?? agent.connectionStatus,"·",rows.count,"条有效记录",rows.max(by:{$0.date < $1.date})?.phase.rawValue ?? "")
+        let phase = rows.max(by:{$0.date < $1.date})?.phase
+        print(agent.displayName,snapshot.status[agent] ?? agent.connectionStatus,"·",
+              String(format:L("有效记录：%d"),rows.count),L(phase?.rawValue ?? ""))
     }
     exit(0)
 }
 if CommandLine.arguments.contains("--check") {
     let snapshot = Monitor().scan([.codex])
-    print(snapshot.status[.codex] ?? "无连接")
-    for phase in Phase.allCases {print(phase == .done ? "尚未确认已读的完成记录" : phase.rawValue,snapshot.rows.filter{$0.phase == phase}.count)}
-    exit(snapshot.status[.codex]?.hasPrefix("已连接") == true ? 0:1)
+    print(snapshot.status[.codex] ?? L("无连接"))
+    for phase in Phase.allCases {print(L(phase == .done ? "尚未确认已读的完成记录" : phase.rawValue),snapshot.rows.filter{$0.phase == phase}.count)}
+    exit(snapshot.codexConnected ? 0:1)
 }
 let app = NSApplication.shared
 let delegate = Application()

@@ -2,11 +2,13 @@
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>Pino</string>
 <key>CFBundleName</key><string>Pino</string>
+<key>CFBundleLocalizations</key>
+<array><string>zh-Hans</string><string>zh-Hant</string><string>en</string><string>ja</string><string>ko</string></array>
 <key>CFBundleIconFile</key><string>Pino.icns</string>
 <key>CFBundleIdentifier</key><string>dev.micate.Pino</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.4.1</string>
-<key>CFBundleVersion</key><string>7</string>
+<key>CFBundleShortVersionString</key><string>0.5.0</string>
+<key>CFBundleVersion</key><string>8</string>
 <key>SUFeedURL</key><string>https://raw.githubusercontent.com/micate/pino/updates/appcast.xml</string>
 <key>SUPublicEDKey</key><string>zTqv/shXmLpzBMqQd7hPeOlYTPfBcWZTmntO/T+PAmw=</string>
 <key>SUEnableAutomaticChecks</key><true/>

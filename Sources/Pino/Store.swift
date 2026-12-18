@@ -135,9 +135,9 @@ final class Store: ObservableObject {
     private func showCopyDialog(_ row:Activity) {
         let alert = NSAlert()
         alert.messageText = row.agent.displayName
-        alert.informativeText = row.isClaudeCode ? "在对应项目终端中执行恢复命令。" : "无法直接定位此会话，可复制会话 ID。"
-        alert.addButton(withTitle:row.isClaudeCode ? "复制恢复命令" : "复制会话 ID")
-        alert.addButton(withTitle:"取消")
+        alert.informativeText = row.isClaudeCode ? L("在对应项目终端中执行恢复命令。") : L("无法直接定位此会话，可复制会话 ID。")
+        alert.addButton(withTitle:row.isClaudeCode ? L("复制恢复命令") : L("复制会话 ID"))
+        alert.addButton(withTitle:L("取消"))
         NSApp.activate(ignoringOtherApps:true)
         if alert.runModal() == .alertFirstButtonReturn {
             copySession(row,resume:row.isClaudeCode)

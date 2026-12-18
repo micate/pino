@@ -136,6 +136,7 @@ struct LogCursor {
 }
 
 struct Snapshot {
+    var codexConnected = false
     var claudeSessions = [String:ClaudeSessions.Match]()
     var rows = [Activity]()
     var status = [Agent:String]()
@@ -154,17 +155,18 @@ final class Monitor {
         if enabled.contains(.codex) {
             do {
                 result.rows = try codex()
-                result.status[.codex] = "已连接 · 本机会话"
-            } catch { result.status[.codex] = "未能读取本机会话库" }
+                result.codexConnected = true
+                result.status[.codex] = L("已连接 · 本机会话")
+            } catch { result.status[.codex] = L("未能读取本机会话库") }
         } else { logs.removeAll() }
         var sources = enabled.subtracting([.codex])
         if enabled.contains(.qwenWork), QwenSessions.available {
             do {
                 result.rows += try QwenSessions.read()
-                result.status[.qwenWork] = "已连接 · 只读本机会话"
+                result.status[.qwenWork] = L("已连接 · 只读本机会话")
                 sources.remove(.qwenWork)
             } catch {
-                result.status[.qwenWork] = "会话库不可读，尝试 Hook"
+                result.status[.qwenWork] = L("会话库不可读，尝试 Hook")
             }
         }
         let grouped = Hook.read(sources)
@@ -172,14 +174,14 @@ final class Monitor {
             let events = grouped[agent] ?? []
             result.rows += events
             result.status[agent] = events.map(\.date).max().map {
-                "最近事件 · " + $0.formatted(date:.abbreviated,time:.shortened)
+                L("最近事件 · ") + $0.formatted(.dateTime.year().month().day().hour().minute().locale(AppLanguage.current.locale))
             } ?? result.status[agent] ?? agent.connectionStatus
         }
         result.claudeSessions = claude.resolve(&result.rows)
         if enabled.contains(.claude) {
             let local = desktop.scan()
             result.rows += local
-            if !local.isEmpty {result.status[.claude] = "桌面记录 \(local.count) 条 · Code " + (result.status[.claude] ?? "")}
+            if !local.isEmpty {result.status[.claude] = String(format:L("桌面记录 %d 条 · Code "),local.count) + (result.status[.claude] ?? "")}
         } else {desktop = ClaudeDesktop()}
         ReadReceipts.loadAntigravityTitles(&result.rows)
         result.rows = ReadReceipts.filter(result.rows)
@@ -233,7 +235,7 @@ final class Monitor {
                 let readID = column(5)
                 if !readID.isEmpty, turn.completedID == readID {continue}
             }
-            let title = column(2).split(separator:"\n").first.map(String.init) ?? "Codex 会话"
+            let title = column(2).split(separator:"\n").first.map(String.init) ?? L("Codex 会话")
             rows.append(Activity(agent:.codex,thread:column(0),title:title,
                                  project:URL(fileURLWithPath:column(3)).lastPathComponent,phase:phase,date:turn.date))
         }

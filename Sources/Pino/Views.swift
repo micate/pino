@@ -86,7 +86,7 @@ struct TaskRow:View {
                 Badge(agent:row.agent,phase:row.phase,size:23,motion:store.motion)
                 VStack(alignment:.leading,spacing:1){
                     Text(store.title(row)).font(.system(size:13)).lineLimit(1)
-                    Text(store.privacy ? "内容已隐藏" : row.sourceLabel + (row.project.isEmpty ? "" : " · "+row.project))
+                    Text(store.privacy ? L("内容已隐藏") : row.sourceLabel + (row.project.isEmpty ? "" : " · "+row.project))
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength:4)
@@ -94,15 +94,16 @@ struct TaskRow:View {
                     Image(systemName:"arrow.up.right")
                         .transition(.opacity.combined(with:.scale(scale:0.85)))
                 }
-                else if row.phase == .waiting {Text("需要确认").font(.caption).foregroundStyle(.orange)}
+                else if row.phase == .waiting {Text(L("需要确认")).font(.caption).foregroundStyle(.orange)}
                 else {Text(row.date,style:.relative).font(.caption).foregroundStyle(row.phase.color).lineLimit(1)}
             }.padding(.horizontal,10).frame(height:43).contentShape(Rectangle())
+                .environment(\.locale, AppLanguage.current.locale)
                 .background(.white.opacity(hover ? 0.11:0),in:RoundedRectangle(cornerRadius:9))
         }.buttonStyle(.plain)
             .contextMenu {
-                Button("复制会话 ID"){store.copySession(row)}
-                if row.isClaudeCode {Button("复制恢复命令"){store.copySession(row,resume:true)}}
-                if row.phase == .done {Button("标为已读"){store.mark([row])}}
+                Button(L("复制会话 ID")){store.copySession(row)}
+                if row.isClaudeCode {Button(L("复制恢复命令")){store.copySession(row,resume:true)}}
+                if row.phase == .done {Button(L("标为已读")){store.mark([row])}}
             }
             .animation(store.motion && !reduceMotion ? .easeOut(duration:0.14) : nil,value:hover)
             .onHover {hover = $0}
@@ -248,8 +249,8 @@ struct Island:View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("打开 Pino 设置")
-                .help("设置 (⌘,)")
+                .accessibilityLabel(L("打开 Pino 设置"))
+                .help(L("设置") + " (⌘,)")
                 .transition(iconTransition)
             } else if left && items.isEmpty && expanded {
                 Text("Pino").font(.system(size:15,weight:.semibold)).fixedSize().kerning(-0.45).padding(.leading,10)
@@ -270,20 +271,20 @@ struct Island:View {
                 }.buttonStyle(.plain)
                     .matchedGeometryEffect(id:item.row.id,in:badgePositions,properties:.position)
                     .zIndex(-Double(items.firstIndex(of:item) ?? 0))
-                    .help("\(item.row.agent.displayName) · \(item.count) 个任务")
+                    .help(item.row.agent.displayName + " · " + String(format:L("任务数：%d"),item.count))
                     .transition(.scale(scale:0.8).combined(with:.opacity))
-                    .accessibilityLabel(item.count == 1 ? store.title(item.row) : "\(item.row.agent.displayName)，\(item.count) 个\(item.id.done ? "已完成未读" : "进行中")任务")
+                    .accessibilityLabel(item.count == 1 ? store.title(item.row) : item.row.agent.displayName + " · " + L(item.id.done ? "已完成 · 未读" : "运行中") + " · " + String(format:L("任务数：%d"),item.count))
             }
             if strip.hidden > 0 {
                 let more = Text("+\(strip.hidden)").font(.system(size:10,weight:.semibold))
                         .foregroundStyle(items.last?.row.phase == .waiting ? Color.orange : .white)
                         .frame(width:strip.overflowWidth,height:layout.bar).contentShape(Rectangle())
                 if expanded {
-                    more.accessibilityLabel("另有 \(strip.hidden) 个来源")
+                    more.accessibilityLabel(String(format:L("另有 %d 个来源"),strip.hidden))
                 } else {
                     Button { store.expanded = true; store.changed() } label: { more }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("展开其余 \(strip.hidden) 个来源")
+                    .accessibilityLabel(String(format:L("展开其余 %d 个来源"),strip.hidden))
                     .transition(iconTransition)
                 }
             }
@@ -304,7 +305,7 @@ struct Island:View {
                 ScrollView {
                     VStack(spacing:0){
                         if layout.rows.isEmpty {
-                            Text("暂无进行中或未读的任务")
+                            Text(L("暂无进行中或未读的任务"))
                                 .font(.system(size:12))
                                 .foregroundStyle(.white.opacity(0.4))
                                 .frame(maxWidth:.infinity, minHeight:Geometry.emptyHeight, alignment:.center)
@@ -315,9 +316,9 @@ struct Island:View {
                             if !items.isEmpty {
                                 HStack {
                                     Circle().fill(phase.color).frame(width:6,height:6)
-                                    Text(phase.rawValue)
+                                    Text(L(phase.rawValue))
                                     Spacer()
-                                    if phase == .done {Button("全部已读"){store.mark(items)}.buttonStyle(.plain)}
+                                    if phase == .done {Button(L("全部已读")){store.mark(items)}.buttonStyle(.plain)}
                                 }.font(.caption).foregroundStyle(.secondary).padding(.horizontal,10).frame(height:28)
                                 .transition(TaskReveal.transition(icon:false))
                                 ForEach(items) {row in
@@ -365,36 +366,36 @@ struct SourcesView:View {
                     VStack(alignment:.leading){
                         HStack {
                             Text(agent.displayName)
-                            if agent == .qwenWork && QwenSessions.available {Text("只读").font(.caption).foregroundStyle(.secondary)}
-                            else if actions[agent] == "已发现" {Text("已发现").font(.caption).foregroundStyle(.secondary)}
+                            if agent == .qwenWork && QwenSessions.available {Text(L("只读")).font(.caption).foregroundStyle(.secondary)}
+                            else if actions[agent] == "已发现" {Text(L("已发现")).font(.caption).foregroundStyle(.secondary)}
                         }
-                        Text(selection.contains(agent) ? status[agent] ?? agent.hint : agent == .qwenWork && QwenSessions.available ? "打开开关即可接入，无需 Hook" : agent.hint)
+                        Text(selection.contains(agent) ? status[agent] ?? agent.hint : agent == .qwenWork && QwenSessions.available ? L("打开开关即可接入，无需 Hook") : agent.hint)
                             .font(.caption).foregroundStyle(.secondary)
                         if let path = agent.configPath, agent != .qwenWork || !QwenSessions.available {
-                            Text(agent == .claude ? "Cowork、Chat 本地只读 · Code " + path : path).font(.caption2).foregroundStyle(.secondary).textSelection(.enabled)
+                            Text(agent == .claude ? L("Cowork、Chat 本地只读 · Code ") + path : path).font(.caption2).foregroundStyle(.secondary).textSelection(.enabled)
                         }
                     }
                     Spacer()
                     if agent == .qwenWork && QwenSessions.available && !Installer(agent).managed {
-                        Button(selection.contains(agent) ? "断开":"接入") {
+                        Button(selection.contains(agent) ? L("断开"):L("接入")) {
                             if selection.contains(agent) {selection.remove(agent)} else {selection.insert(agent)}
                         }.buttonStyle(.borderless)
                     } else if agent.configPath != nil {
                         let action = actions[agent] ?? "接入"
-                        Button((action == "已发现" ? "接入" : action) + (agent == .claude ? " Code" : "")) {
+                        Button(L(action == "已发现" ? "接入" : action) + (agent == .claude ? " Code" : "")) {
                             update(agent,install:action != "卸载")
                         }.buttonStyle(.borderless)
                         Menu {
-                            Button("复制配置") {
+                            Button(L("复制配置")) {
                                 NSPasteboard.general.clearContents()
                                 NSPasteboard.general.setString(Hook.config(agent),forType:.string)
                             }
-                            if action == "修复" {Button("卸载"){update(agent,install:false)}}
-                            Button("重新检查"){actions[agent] = Installer(agent).state()}
+                            if action == "修复" {Button(L("卸载")){update(agent,install:false)}}
+                            Button(L("重新检查")){actions[agent] = Installer(agent).state()}
                         } label: {Image(systemName:"ellipsis.circle")}
                         .menuStyle(.borderlessButton).fixedSize()
                     } else if agent == .custom {
-                        Button("复制示例"){
+                        Button(L("复制示例")){
                             NSPasteboard.general.clearContents()
                             NSPasteboard.general.setString(Hook.config(agent),forType:.string)
                         }.buttonStyle(.borderless).help(agent.configPath ?? agent.hint)
@@ -405,7 +406,7 @@ struct SourcesView:View {
             }
         }.onAppear {
             for agent in Agent.allCases where agent.configPath != nil {actions[agent] = Installer(agent).state()}
-        }.alert("无法更新接入配置",isPresented:$failed) {Button("好") {}} message: {Text(message)}
+        }.alert(L("无法更新接入配置"),isPresented:$failed) {Button(L("好")) {}} message: {Text(message)}
     }
 }
 
@@ -431,30 +432,31 @@ struct Preferences:View {
             switch page {
             case .general:
                 Section {
-                    Toggle("悬停展开",isOn:$store.hover)
-                    Toggle("动态效果",isOn:$store.motion)
-                    Toggle("隐藏任务标题和项目名",isOn:$store.privacy)
+                    LanguagePicker()
+                    Toggle(L("悬停展开"),isOn:$store.hover)
+                    Toggle(L("动态效果"),isOn:$store.motion)
+                    Toggle(L("隐藏任务标题和项目名"),isOn:$store.privacy)
                 } footer: {
-                    Text("右键点击刘海，或在展开时按 ⌘, 打开设置。")
+                    Text(L("右键点击刘海，或在展开时按 ⌘, 打开设置。"))
                 }
             case .updates:
                 if let updates {
                     Section {
                         if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
-                            LabeledContent("当前版本", value: version)
+                            LabeledContent(L("当前版本"), value: version)
                         }
-                        UpdateOptions(updates: updates)
+                        UpdateOptions(updates: updates).id(AppLanguage.current)
                     } header: {
-                        Text("软件更新")
+                        Text(L("软件更新"))
                     } footer: {
-                        Text("开启自动更新后，Pino 会在后台下载新版本，并在退出时安装。")
+                        Text(L("开启自动更新后，Pino 会在后台下载新版本，并在退出时安装。"))
                     }
                 }
             case .agents:
                 Section {
-                    SourcesView(selection:$store.enabled,status:store.status)
+                    SourcesView(selection:$store.enabled,status:store.status).id(AppLanguage.current)
                 } footer: {
-                    Text("接入会备份配置并追加 Pino 命令。卸载只移除 Pino 管理的内容。开关仅控制显示。修改后请在客户端新建会话，必要时重新启动客户端。").textSelection(.enabled)
+                    Text(L("接入会备份配置并追加 Pino 命令。卸载只移除 Pino 管理的内容。开关仅控制显示。修改后请在客户端新建会话，必要时重新启动客户端。")).textSelection(.enabled)
                 }
             }
         }.formStyle(.grouped).toggleStyle(.switch)
@@ -462,6 +464,7 @@ struct Preferences:View {
 }
 
 struct Welcome:View {
+    @AppStorage(AppLanguage.key) private var language = AppLanguage.system
     @State var selection:Set<Agent>
     @State private var step = 0
     @State private var done = false
@@ -472,11 +475,12 @@ struct Welcome:View {
             if step == 0 {
                 Image(nsImage:NSApp.applicationIconImage)
                     .resizable().frame(width:96,height:96).accessibilityHidden(true)
-                Text("欢迎使用 Pino").font(.largeTitle.bold())
-                Text("悬停在屏幕顶部查看任务，点击返回 Codex 会话。\nPino 只在本机读取任务状态。")
+                LanguagePicker().fixedSize()
+                Text(L("欢迎使用 Pino")).font(.largeTitle.bold())
+                Text(L("悬停在屏幕顶部查看任务，点击返回 Codex 会话。\nPino 只在本机读取任务状态。"))
                     .multilineTextAlignment(.center).lineSpacing(4).foregroundStyle(.secondary)
             } else if step == 1 {
-                Text("选择要显示的 Agent").font(.title2.bold())
+                Text(L("选择要显示的 Agent")).font(.title2.bold())
                 Form {SourcesView(selection:$selection,status:[:])}.formStyle(.grouped).toggleStyle(.switch)
             } else {
                 let agent = Agent.allCases.first(where:selection.contains) ?? .codex
@@ -485,18 +489,18 @@ struct Welcome:View {
                     Spacer()
                     if done {Badge(agent:agent,phase:.done)}
                 }.padding(12).frame(width:230).background(.black,in:Capsule())
-                Text(done ? "已完成的任务移到右侧":"运行中和待确认的任务在左侧").font(.title3.bold())
-                Text("示例任务 · 实际列表仅显示本机活动").foregroundStyle(.secondary)
+                Text(done ? L("已完成的任务移到右侧"):L("运行中和待确认的任务在左侧")).font(.title3.bold())
+                Text(L("示例任务 · 实际列表仅显示本机活动")).foregroundStyle(.secondary)
             }
             Spacer()
             HStack {
-                if step > 0 {Button("上一步"){step -= 1;done = false}}
+                if step > 0 {Button(L("上一步")){step -= 1;done = false}}
                 Spacer()
-                Button(step < 2 ? "继续":done ? "开始使用 Pino":"模拟完成任务"){
+                Button(step < 2 ? L("继续"):done ? L("开始使用 Pino"):L("模拟完成任务")){
                     if step < 2 {step += 1} else if !done {withAnimation{done = true}} else {finish(selection)}
                 }.keyboardShortcut(.defaultAction).disabled(step == 1 && selection.isEmpty)
             }
             .controlSize(.large)
-        }.padding(24).frame(width:500,height:400)
+        }.padding(24).frame(width:540,height:460).id(language)
     }
 }

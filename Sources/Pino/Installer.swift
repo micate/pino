@@ -9,7 +9,7 @@ struct Installer {
         let template:Data
     }
     struct Conflict:LocalizedError {
-        var errorDescription:String? {"配置格式不兼容、已被修改或存在同名命令。请检查配置，原文件未覆盖。"}
+        var errorDescription:String? {L("配置格式不兼容、已被修改或存在同名命令。请检查配置，原文件未覆盖。")}
     }
     let agent:Agent
     let file:URL

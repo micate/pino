@@ -18,9 +18,9 @@ final class InstallerTests:XCTestCase {
         sql(#"INSERT INTO message VALUES('a','s',999999999,'{"role":"user"}'),('b','child',999999999,'{"role":"user"}')"#)
         func rows() throws -> [Activity] {try QwenSessions.read(file,now:now)}
         XCTAssertEqual(try rows().map(\.phase),[.running])
-        XCTAssertEqual(try rows().first?.title,"千问办公 · s")
+        XCTAssertEqual(try rows().first?.title,Agent.qwenWork.displayName + " · s")
         sql("UPDATE session SET title='   ' WHERE id='s'")
-        XCTAssertEqual(try rows().first?.title,"千问办公 · s")
+        XCTAssertEqual(try rows().first?.title,Agent.qwenWork.displayName + " · s")
         sql("UPDATE session SET title='  整理周报\n第二行' WHERE id='s'")
         XCTAssertEqual(try rows().first?.title,"整理周报")
         sql(#"INSERT INTO message VALUES('c','s',1000000000,'{"role":"assistant","finish":"tool-calls"}')"#)

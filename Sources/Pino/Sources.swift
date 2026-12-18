@@ -5,7 +5,7 @@ extension Agent {
         switch self {
         case .claude: return "Claude"
         case .cursor: return "Grok Build / Cursor"
-        default: return rawValue
+        default: return L(rawValue)
         }
     }
     var key:String {
@@ -57,24 +57,24 @@ extension Agent {
     }
     var hint:String {
         switch self {
-        case .codex: return "只读访问本机会话"
-        case .claude: return "Cowork、Chat 只读本地记录 · Code 使用 Hook"
-        case .custom: return "标准输入 · JSON v1"
-        case .pi: return "安装 TypeScript 扩展"
-        case .copilot: return "CLI 和 VS Code 共用 · 运行与完成"
-        case .cursor,.antigravity,.gemini: return "Hook · 运行与完成"
-        default: return "Hook · 运行、待确认与完成"
+        case .codex: return L("只读访问本机会话")
+        case .claude: return L("Cowork、Chat 只读本地记录 · Code 使用 Hook")
+        case .custom: return L("标准输入 · JSON v1")
+        case .pi: return L("安装 TypeScript 扩展")
+        case .copilot: return L("CLI 和 VS Code 共用 · 运行与完成")
+        case .cursor,.antigravity,.gemini: return L("Hook · 运行与完成")
+        default: return L("Hook · 运行、待确认与完成")
         }
     }
     var connectionStatus:String {
-        guard let path = configPath else {return "等待事件"}
+        guard let path = configPath else {return L("等待事件")}
         let url = URL(fileURLWithPath:(path as NSString).expandingTildeInPath)
-        guard FileManager.default.fileExists(atPath:url.path) else {return "未找到配置"}
-        guard let data = try? Data(contentsOf:url) else {return "配置不可读"}
-        if self == .pi {return data.range(of:Data("--event".utf8)) == nil ? "未检测到 Pino 扩展":"等待扩展事件"}
-        guard let json = try? JSONSerialization.jsonObject(with:data) as? [String:Any] else {return "配置格式无法识别"}
+        guard FileManager.default.fileExists(atPath:url.path) else {return L("未找到配置")}
+        guard let data = try? Data(contentsOf:url) else {return L("配置不可读")}
+        if self == .pi {return data.range(of:Data("--event".utf8)) == nil ? L("未检测到 Pino 扩展"):L("等待扩展事件")}
+        guard let json = try? JSONSerialization.jsonObject(with:data) as? [String:Any] else {return L("配置格式无法识别")}
         let hooks = json[self == .antigravity ? "pino" : "hooks"] as? [String:Any] ?? [:]
-        if self == .antigravity && hooks["enabled"] as? Bool == false {return "Pino Hook 已停用"}
+        if self == .antigravity && hooks["enabled"] as? Bool == false {return L("Pino Hook 已停用")}
         let count = events.filter { event in
             let groups = hooks[event] as? [[String:Any]] ?? []
             return groups.contains { group in
@@ -86,8 +86,8 @@ extension Agent {
                 }
             }
         }.count
-        if count == 0 {return "未检测到 Pino Hook"}
-        return count == events.count ? "等待 Hook 事件":"仅配置 \(count)/\(events.count) 个事件"
+        if count == 0 {return L("未检测到 Pino Hook")}
+        return count == events.count ? L("等待 Hook 事件"):String(format:L("仅配置 %d/%d 个事件"),count,events.count)
     }
 }
 
