@@ -199,13 +199,22 @@ final class Monitor {
         // A receipt for an earlier turn must never clear a newer completion.
         // Older Codex installations can lack the receipt table altogether.
         let hasSource = sqlite3_table_column_metadata(db,nil,"threads","thread_source",nil,nil,nil,nil,nil) == SQLITE_OK
+        // Guardian reviews and spawned agents can both have a NULL agent_role.
+        // Filter before LIMIT so they cannot crowd out recent user threads.
+        var filters = ["t.archived=0", "t.agent_role IS NULL"]
+        if hasSource {
+            filters.append("coalesce(t.thread_source,'') NOT IN ('guardian_review','subagent')")
+        }
+        if sqlite3_table_column_metadata(db,nil,"threads","source",nil,nil,nil,nil,nil) == SQLITE_OK {
+            filters.append("CASE WHEN json_valid(t.source) THEN json_type(t.source,'$.subagent') IS NULL ELSE 1 END")
+        }
         func query(receipts: Bool) -> String {
             let receipt = receipts ? "r.first_unread_turn,r.last_published_turn" : "NULL,NULL"
             let source = hasSource ? "t.thread_source" : "NULL"
             let join = receipts ? "LEFT JOIN thread_read_receipts r ON r.thread_id = t.id" : ""
             return """
             SELECT t.id,t.rollout_path,substr(coalesce(nullif(t.name,''),t.title,''),1,100),t.cwd,\(receipt),\(source)
-            FROM threads t \(join) WHERE t.archived=0 AND t.agent_role IS NULL
+            FROM threads t \(join) WHERE \(filters.joined(separator:" AND "))
             ORDER BY t.updated_at DESC LIMIT 64
             """
         }

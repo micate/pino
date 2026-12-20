@@ -66,6 +66,13 @@ final class PinoTests:XCTestCase {
         let monitor = Monitor(root:root)
         func count() -> Int {monitor.scan([.codex]).rows.count}
         XCTAssertEqual(count(),1)
+        sql("ALTER TABLE threads ADD COLUMN source TEXT")
+        for source in [#"{"subagent":{"other":"guardian"}}"#, #"{"subagent":{"thread_spawn":{"depth":1}}}"#] {
+            sql("UPDATE threads SET source='\(source)'")
+            XCTAssertEqual(count(),0)
+        }
+        sql("UPDATE threads SET source='vscode'")
+        XCTAssertEqual(count(),1)
         sql("CREATE TABLE thread_read_receipts(thread_id,first_unread_turn,last_published_turn)")
         XCTAssertEqual(count(),1)
         sql("INSERT INTO thread_read_receipts VALUES('id',NULL,'previous')")
@@ -75,6 +82,11 @@ final class PinoTests:XCTestCase {
         sql("UPDATE thread_read_receipts SET first_unread_turn=NULL")
         XCTAssertEqual(count(),0)
         sql("ALTER TABLE threads ADD COLUMN thread_source TEXT")
+        sql("UPDATE thread_read_receipts SET first_unread_turn='latest'")
+        for source in ["guardian_review","subagent"] {
+            sql("UPDATE threads SET thread_source='\(source)'")
+            XCTAssertEqual(count(),0)
+        }
         sql("DELETE FROM thread_read_receipts")
         sql("UPDATE threads SET thread_source='user'")
         XCTAssertEqual(count(),1)
@@ -89,6 +101,8 @@ final class PinoTests:XCTestCase {
         }
         try Data((line.replacingOccurrences(of:"task_complete",with:"task_started")+"\n").utf8).write(to:file)
         XCTAssertEqual(monitor.scan([.codex]).rows.first?.phase,.running)
+        sql("UPDATE threads SET thread_source='subagent'")
+        XCTAssertEqual(count(),0)
     }
 
     func testIncrementalLog() throws {
