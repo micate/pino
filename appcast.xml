@@ -3,16 +3,16 @@
     <channel>
         <title>Pino</title>
         <item>
-            <title>0.5.3</title>
-            <pubDate>Tue, 22 Dec 2026 11:35:35 +0800</pubDate>
-            <sparkle:version>11</sparkle:version>
-            <sparkle:shortVersionString>0.5.3</sparkle:shortVersionString>
+            <title>0.5.4</title>
+            <pubDate>Tue, 22 Dec 2026 17:46:17 +0800</pubDate>
+            <sparkle:version>12</sparkle:version>
+            <sparkle:shortVersionString>0.5.4</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <description><![CDATA[<ul>
-  <li>修复其他应用调用 Qoder CLI 时，子任务单独显示并触发未读提醒的问题。Pino 现在会隐藏使用 <code>-p</code> 或 <code>--print</code> 的非交互调用，包括手动执行的命令。桌面会话和交互式终端任务仍正常显示，无需更改设置。</li>
+  <li>修复在 Qoder 桌面端手动终止任务后，Pino 仍显示“运行中”或“等待中”的问题。已终止的任务会从列表中移除，不会触发完成提醒。无需更改设置。</li>
 </ul>
 ]]></description>
-            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.5.3.zip" length="3444771" type="application/octet-stream" sparkle:edSignature="cemEz8tqTRvUyNzBJMAAbAhEcPblI4xfr7HqhX3UOL+Cm4/YysuWlLSit4Gm86tYXXByPhf8SGPfd3LkjqNaCg=="/>
+            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.5.4.zip" length="3446131" type="application/octet-stream" sparkle:edSignature="KBS+l0CUd7N8kfuAcwKs+QEMqvokIRtV4u6NHfTV6+2nA4JYf5VOk5yfslcnuh03ztdmhRpMgQaar8DFPUAKAg=="/>
         </item>
     </channel>
 </rss>
