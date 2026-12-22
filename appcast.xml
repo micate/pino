@@ -3,16 +3,16 @@
     <channel>
         <title>Pino</title>
         <item>
-            <title>0.5.1</title>
-            <pubDate>Sun, 20 Dec 2026 12:12:36 +0800</pubDate>
-            <sparkle:version>9</sparkle:version>
-            <sparkle:shortVersionString>0.5.1</sparkle:shortVersionString>
+            <title>0.5.2</title>
+            <pubDate>Tue, 22 Dec 2026 10:20:07 +0800</pubDate>
+            <sparkle:version>10</sparkle:version>
+            <sparkle:shortVersionString>0.5.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <description><![CDATA[<ul>
-  <li>修复 Codex 的 Guardian review 和其他子会话单独出现在任务列表、重复计入未读数的问题。主会话仍会正常显示，无需更改设置。</li>
+  <li>修复 Qoder 桌面端主任务临时启动的 CLI 子任务单独出现在任务列表、重复计入未读数的问题。独立终端中的 Qoder 任务仍会正常显示，无需更改设置。</li>
 </ul>
 ]]></description>
-            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.5.1.zip" length="3431145" type="application/octet-stream" sparkle:edSignature="M/MCLSAYH7M48obiQlKaw701C9nt75+MeMrHY3ESHfSzrvTn4F0D6nlfJuY4ew/F9vtw2BmrseIkkKswMLFhCw=="/>
+            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.5.2.zip" length="3432072" type="application/octet-stream" sparkle:edSignature="6AjYIea/5VLQHj9VzST5BBh8Tqb/nTlyAfjsqlpGZoB39GT5NonufARyYm2SJZAAm/31dlZLIXNOJaIbBqm3AQ=="/>
         </item>
     </channel>
 </rss>
