@@ -121,6 +121,29 @@ final class ReadReceiptTests:XCTestCase {
         try sql(path,"DELETE FROM chat_sessions")
         XCTAssertEqual(title(),a.title)
     }
+    func testQoderInterruptionWithoutStopHook() throws {
+        let path = "com.qoder.app.stable/main.sqlite"
+        try sql(path,"""
+        CREATE TABLE chat_sessions(session_id,unread);
+        CREATE TABLE chat_session_messages(session_id,role,status,updated_at,sequence);
+        INSERT INTO chat_sessions VALUES('s',1);
+        INSERT INTO chat_session_messages VALUES('s','assistant','interrupted',1700000004000,9),
+                                               ('s','system','completed',1700000001000,10);
+        """)
+        var row = item(.qoder)
+        row.turn = nil
+        func hidden() -> Bool {ReadReceipts.filter([row],support:home).isEmpty}
+        row.phase = .running
+        XCTAssertTrue(hidden())
+        row.phase = .waiting
+        XCTAssertTrue(hidden())
+        row.phase = .running
+        row.date = date.addingTimeInterval(5)
+        XCTAssertFalse(hidden())
+        row.date = date
+        try sql(path,"INSERT INTO chat_session_messages VALUES('s','user','completed',1700000003000,11)")
+        XCTAssertFalse(hidden())
+    }
     func testQoder() throws {
         let path = "com.qoder.app.stable/main.sqlite"
         let a = item(.qoder)

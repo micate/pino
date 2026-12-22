@@ -55,17 +55,20 @@ enum ReadReceipts {
             if agent == .qoder { loadTitles(&result,agent:agent,db:db,sql:"SELECT title FROM chat_sessions WHERE session_id=?") }
             guard sqlite3_prepare_v2(db,agent == .qoder ? qoder:qwen,-1,&stmt,nil) == SQLITE_OK else {continue}
             result.removeAll { row in
-                guard row.agent == agent, row.phase == .done else {return false}
+                guard row.agent == agent, agent == .qoder || row.phase == .done else {return false}
                 sqlite3_reset(stmt)
                 guard sqlite3_bind_text(stmt,1,row.thread,-1,unsafeBitCast(-1,to:sqlite3_destructor_type.self)) == SQLITE_OK,
                       sqlite3_step(stmt) == SQLITE_ROW, sqlite3_column_type(stmt,0) == SQLITE_INTEGER else {return false}
                 func text(_ i:Int32) -> String {sqlite3_column_text(stmt,i).map {String(cString:$0)} ?? ""}
                 let time = row.date.timeIntervalSince1970
                 if agent == .qoder {
-                    // Stop can precede the desktop client's final write by a few seconds.
+                    guard text(1) == "assistant" else {return false}
                     let delta = sqlite3_column_double(stmt,3)/1000 - time
-                    return now.timeIntervalSince(row.date) >= 5 && (0...15).contains(delta)
-                        && sqlite3_column_int(stmt,0) == 0 && text(1) == "assistant" && text(2) == "completed"
+                    // Manual interruptions can skip Stop. Ignore interruptions older than the latest hook.
+                    if text(2) == "interrupted" {return delta >= 0}
+                    // Stop can precede the desktop client's final write by a few seconds.
+                    return row.phase == .done && now.timeIntervalSince(row.date) >= 5 && (0...15).contains(delta)
+                        && sqlite3_column_int(stmt,0) == 0 && text(2) == "completed"
                 }
                 let delta = sqlite3_column_double(stmt,2) - time
                 return row.turn != nil && (-0.001...5).contains(delta)
