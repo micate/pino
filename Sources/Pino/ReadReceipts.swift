@@ -88,10 +88,17 @@ enum ReadReceipts {
         var stmt:OpaquePointer?
         defer {sqlite3_finalize(stmt)}
         guard sqlite3_prepare_v2(db,sql,-1,&stmt,nil) == SQLITE_OK else {return}
-        for i in rows.indices where rows[i].agent == agent {
+        for i in rows.indices.reversed() where rows[i].agent == agent {
             sqlite3_reset(stmt)
-            guard sqlite3_bind_text(stmt,1,rows[i].thread,-1,unsafeBitCast(-1,to:sqlite3_destructor_type.self)) == SQLITE_OK,
-                  sqlite3_step(stmt) == SQLITE_ROW, let raw = sqlite3_column_text(stmt,0),
+            guard sqlite3_bind_text(stmt,1,rows[i].thread,-1,unsafeBitCast(-1,to:sqlite3_destructor_type.self)) == SQLITE_OK else {continue}
+            let status = sqlite3_step(stmt)
+            // Nested qodercli runs inherit the desktop host but have no desktop session.
+            // Keep standalone CLI events and fail open on database errors.
+            if status == SQLITE_DONE, agent == .qoder, rows[i].hostBundleID == TaskHost.qoder {
+                rows.remove(at:i)
+                continue
+            }
+            guard status == SQLITE_ROW, let raw = sqlite3_column_text(stmt,0),
                   let title = Activity.displayTitle(String(cString:raw)) else {continue}
             rows[i].title = title
         }
