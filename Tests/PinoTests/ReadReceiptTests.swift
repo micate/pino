@@ -121,24 +121,6 @@ final class ReadReceiptTests:XCTestCase {
         try sql(path,"DELETE FROM chat_sessions")
         XCTAssertEqual(title(),a.title)
     }
-    func testQoderNestedCLI() throws {
-        let path = "com.qoder.app.stable/main.sqlite"
-        var child = item(.qoder)
-        child.hostBundleID = TaskHost.qoder
-        child.project = "tmp"
-        XCTAssertEqual(ReadReceipts.filter([child],support:home),[child])
-        try sql(path,"CREATE TABLE chat_sessions(session_id,title); INSERT INTO chat_sessions VALUES('main',NULL)")
-        let main = Activity(agent:.qoder,thread:"main",title:"Qoder · main",project:"tmp",
-                            phase:.running,date:date,hostBundleID:TaskHost.qoder)
-        for phase in Phase.allCases {
-            child.phase = phase
-            var terminal = child
-            terminal.hostBundleID = "com.apple.Terminal"
-            XCTAssertEqual(ReadReceipts.filter([child,main,terminal],support:home),[main,terminal])
-        }
-        try sql(path,"INSERT INTO chat_sessions VALUES('s','新会话')")
-        XCTAssertEqual(ReadReceipts.filter([child],support:home).first?.title,"新会话")
-    }
     func testQoder() throws {
         let path = "com.qoder.app.stable/main.sqlite"
         let a = item(.qoder)

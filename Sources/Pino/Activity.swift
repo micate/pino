@@ -145,6 +145,7 @@ struct Snapshot {
 final class Monitor {
     private var claude = ClaudeSessions()
     private var desktop = ClaudeDesktop()
+    private var qoderRuns = QoderRuns()
     private var logs = [String:LogCursor]()
     private let root: URL
     init(root:URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex")) {
@@ -169,7 +170,10 @@ final class Monitor {
                 result.status[.qwenWork] = L("会话库不可读，尝试 Hook")
             }
         }
-        let grouped = Hook.read(sources)
+        var grouped = Hook.read(sources)
+        if sources.contains(.qoder) {
+            grouped[.qoder] = qoderRuns.visible(grouped[.qoder] ?? [])
+        }
         for agent in sources {
             let events = grouped[agent] ?? []
             result.rows += events
