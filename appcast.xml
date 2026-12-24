@@ -3,16 +3,16 @@
     <channel>
         <title>Pino</title>
         <item>
-            <title>0.5.4</title>
-            <pubDate>Tue, 22 Dec 2026 17:46:17 +0800</pubDate>
-            <sparkle:version>12</sparkle:version>
-            <sparkle:shortVersionString>0.5.4</sparkle:shortVersionString>
+            <title>0.5.5</title>
+            <pubDate>Thu, 24 Dec 2026 14:49:57 +0800</pubDate>
+            <sparkle:version>13</sparkle:version>
+            <sparkle:shortVersionString>0.5.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <description><![CDATA[<ul>
-  <li>修复在 Qoder 桌面端手动终止任务后，Pino 仍显示“运行中”或“等待中”的问题。已终止的任务会从列表中移除，不会触发完成提醒。无需更改设置。</li>
+  <li>修复千问办公会话显示为“New session”加时间戳的问题。Pino 现在优先显示千问办公桌面端的会话标题，读取不到时保留原有标题。无需更改设置或授予新权限。</li>
 </ul>
 ]]></description>
-            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.5.4.zip" length="3446131" type="application/octet-stream" sparkle:edSignature="KBS+l0CUd7N8kfuAcwKs+QEMqvokIRtV4u6NHfTV6+2nA4JYf5VOk5yfslcnuh03ztdmhRpMgQaar8DFPUAKAg=="/>
+            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.5.5.zip" length="3446966" type="application/octet-stream" sparkle:edSignature="yq9nTKS4HrRcJMW+JJmR77l9WcpZo6EkXqrVHSiF2vu43ixQ3VZD6y4OpJYhdbbiGkgPG20S3Y2kpmBp6hVqBw=="/>
         </item>
     </channel>
 </rss>
