@@ -162,6 +162,28 @@ final class ReadReceiptTests:XCTestCase {
         try sql(path,"UPDATE chat_session_messages SET updated_at=1699999990000")
         XCTAssertEqual(count(),1)
     }
+    func testQwenDesktopTitles() throws {
+        let path = "QwenWorkCN/data/agents.db"
+        var row = item(.qwenWork)
+        row.title = "New session - 2026-12-24T06:31:58"
+        func title() -> String? {ReadReceipts.filter([row],support:home).first?.title}
+        XCTAssertEqual(title(),row.title)
+        try sql(path,"""
+            CREATE TABLE chats(id,name);
+            CREATE TABLE sub_chats(chat_id,ext);
+            INSERT INTO chats VALUES('other','其他任务'),('c',' 宜搭自动回复 ');
+            INSERT INTO sub_chats VALUES('other','{"engineSessionBindingV1":{"nativeSessionId":"ss"}}'),
+                ('c','{"engineSessionBindingV1":{"nativeSessionId":"s"}}');
+            """)
+        for phase in [Phase.running,.waiting,.done] {
+            row.phase = phase
+            XCTAssertEqual(title(),"宜搭自动回复")
+        }
+        try sql(path,"UPDATE chats SET name=' ' WHERE id='c'")
+        XCTAssertEqual(title(),row.title)
+        try sql(path,"DELETE FROM sub_chats WHERE chat_id='c'")
+        XCTAssertEqual(title(),row.title)
+    }
     func testQwen() throws {
         let path = "QwenWorkCN/data/agents.db"
         var a = item(.qwenWork)

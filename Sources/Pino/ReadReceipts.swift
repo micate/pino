@@ -30,6 +30,11 @@ enum ReadReceipts {
         WHERE s.session_id=? AND m.role IN ('assistant','user')
         ORDER BY m.sequence DESC LIMIT 1
         """
+    private static let qwenTitle = """
+        SELECT c.name FROM sub_chats s JOIN chats c ON c.id=s.chat_id
+        WHERE json_valid(s.ext) AND json_extract(s.ext,'$.engineSessionBindingV1.nativeSessionId')=?
+        LIMIT 1
+        """
     private static let qwen = """
         WITH journals AS (
             SELECT value AS doc FROM app_settings WHERE key GLOB 'desktop-unread-journal:*'
@@ -47,12 +52,12 @@ enum ReadReceipts {
     static func filter(_ rows:[Activity], support:URL = FileManager.default.homeDirectoryForCurrentUser
                        .appendingPathComponent("Library/Application Support"), now:Date = Date()) -> [Activity] {
         var result = rows
-        for agent in [Agent.qoder,.qwenWork] where rows.contains(where:{$0.agent == agent && (agent == .qoder || $0.phase == .done)}) {
+        for agent in [Agent.qoder,.qwenWork] where rows.contains(where:{$0.agent == agent}) {
             let path = agent == .qoder ? qoderPath:"QwenWorkCN/data/agents.db"
             var db:OpaquePointer?, stmt:OpaquePointer?
             defer {sqlite3_finalize(stmt); sqlite3_close(db)}
             guard sqlite3_open_v2(support.appendingPathComponent(path).path,&db,SQLITE_OPEN_READONLY,nil) == SQLITE_OK else {continue}
-            if agent == .qoder { loadTitles(&result,agent:agent,db:db,sql:"SELECT title FROM chat_sessions WHERE session_id=?") }
+            loadTitles(&result,agent:agent,db:db,sql:agent == .qoder ? "SELECT title FROM chat_sessions WHERE session_id=?" : qwenTitle)
             guard sqlite3_prepare_v2(db,agent == .qoder ? qoder:qwen,-1,&stmt,nil) == SQLITE_OK else {continue}
             result.removeAll { row in
                 guard row.agent == agent, agent == .qoder || row.phase == .done else {return false}

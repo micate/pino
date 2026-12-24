@@ -7,8 +7,8 @@
 <key>CFBundleIconFile</key><string>Pino.icns</string>
 <key>CFBundleIdentifier</key><string>dev.micate.Pino</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.5.4</string>
-<key>CFBundleVersion</key><string>12</string>
+<key>CFBundleShortVersionString</key><string>0.5.5</string>
+<key>CFBundleVersion</key><string>13</string>
 <key>SUFeedURL</key><string>https://raw.githubusercontent.com/micate/pino/updates/appcast.xml</string>
 <key>SUPublicEDKey</key><string>zTqv/shXmLpzBMqQd7hPeOlYTPfBcWZTmntO/T+PAmw=</string>
 <key>SUEnableAutomaticChecks</key><true/>
