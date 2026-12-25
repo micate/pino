@@ -58,10 +58,13 @@ struct Turn {
     var completedID: String?
     var phase: Phase?
     var date = Date.distantPast
-    var pending: String?
+    private var syncCalls = Set<String>()
+    private var asyncQuestions = [String:Set<Int>]() // Call ID → unanswered question indices
+    private var waiting: Bool { !syncCalls.isEmpty || !asyncQuestions.isEmpty }
     mutating func consume(_ line: Data.SubSequence) {
         let head = String(decoding:line.prefix(200), as:UTF8.self)
-        guard head.contains("event_msg") || head.contains("function_call") else { return }
+        guard head.contains("event_msg") || head.contains("function_call") ||
+              (!asyncQuestions.isEmpty && head.contains("message")) else { return }
         guard let json = try? JSONSerialization.jsonObject(with:Data(line)) as? [String:Any],
               let p = json["payload"] as? [String:Any], let type = p["type"] as? String,
               let iso = json["timestamp"] as? String,
@@ -73,16 +76,61 @@ struct Turn {
             case "turn_aborted","task_failed": phase = nil
             default: return
             }
-            pending = nil
+            syncCalls.removeAll()
+            asyncQuestions.removeAll()
             completedID = phase == .done ? p["turn_id"] as? String : nil
-        } else if type == "function_call", p["name"] as? String == "request_user_input" {
-            phase = .waiting
-            pending = p["call_id"] as? String
-        } else if type == "function_call_output", let pending, p["call_id"] as? String == pending {
-            phase = .running
-            self.pending = nil
-        } else { return }
+        } else {
+            let wasWaiting = waiting
+            consumeInput(type, p)
+            guard waiting != wasWaiting else { return }
+            phase = waiting ? .waiting : .running
+        }
         date = time
+    }
+
+    private mutating func consumeInput(_ type:String, _ payload:[String:Any]) {
+        if type == "message", payload["role"] as? String == "user",
+           let content = payload["content"] as? [[String:Any]] {
+            for part in content where part["type"] as? String == "input_text" {
+                if let text = part["text"] as? String { consumeReplies(text) }
+            }
+            return
+        }
+        guard let id = payload["call_id"] as? String else { return }
+        if type == "function_call_output" {
+            syncCalls.remove(id)
+            // Async output acknowledges delivery. Only a user reply answers the question.
+            if asyncQuestions[id] != nil, let output = payload["output"] as? String,
+               let result = try? JSONSerialization.jsonObject(with:Data(output.utf8)) as? [String:Any],
+               result["accepted"] as? Bool == false {
+                asyncQuestions[id] = nil
+            }
+        } else if type == "function_call" {
+            switch payload["name"] as? String {
+            case "request_user_input": syncCalls.insert(id)
+            case "request_user_input_async":
+                let arguments = payload["arguments"] as? String ?? ""
+                let args = try? JSONSerialization.jsonObject(with:Data(arguments.utf8)) as? [String:Any]
+                let questions = args?["questions"] as? [Any]
+                asyncQuestions[id] = Set(0..<(questions?.count ?? 1))
+            default: break
+            }
+        }
+    }
+
+    private mutating func consumeReplies(_ text:String) {
+        let start = "<send_user_message_question_reply>", end = "</send_user_message_question_reply>"
+        let message = text.trimmingCharacters(in:.whitespacesAndNewlines)
+        guard message.hasPrefix(start), message.hasSuffix(end),
+              let replies = try? JSONSerialization.jsonObject(with:Data(message.dropFirst(start.count).dropLast(end.count).utf8)) as? [[String:Any]] else { return }
+        for reply in replies {
+            guard let key = reply["questionItemId"] as? String,
+                  let parts = try? JSONSerialization.jsonObject(with:Data(key.utf8)) as? [Any],
+                  parts.count == 3, parts[0] as? String == "request_user_input_async",
+                  let id = parts[1] as? String, let index = parts[2] as? Int else { continue }
+            asyncQuestions[id]?.remove(index)
+            if asyncQuestions[id]?.isEmpty == true { asyncQuestions[id] = nil }
+        }
     }
 }
 

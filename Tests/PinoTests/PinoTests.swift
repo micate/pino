@@ -144,6 +144,45 @@ final class PinoTests:XCTestCase {
         XCTAssertEqual(turn.phase,.done)
     }
 
+    func testCodexAsyncInput() throws {
+        var turn = Turn()
+        func send(_ payload:[String:Any]) throws {
+            let data = try JSONSerialization.data(withJSONObject:[
+                "timestamp":"2026-12-15T09:01:03Z","type":"response_item","payload":payload
+            ])
+            turn.consume(data[...])
+        }
+        func reply(_ id:String, _ index:Int) throws {
+            let key = #"["request_user_input_async","\#(id)",\#(index)]"#
+            let data = try JSONSerialization.data(withJSONObject:[["questionItemId":key,"answer":"A"]])
+            let text = "<send_user_message_question_reply>\n" + String(decoding:data,as:UTF8.self)
+                + "\n</send_user_message_question_reply>\n"
+            try send(["type":"message","role":"user","content":[["type":"input_text","text":text]]])
+        }
+        let ask = ["type":"function_call","name":"request_user_input_async","call_id":"a",
+                   "arguments":#"{"questions":[{"title":"First"},{"title":"Second"}]}"#]
+        try send(ask)
+        try send(["type":"function_call_output","call_id":"a","output":#"{"accepted":true}"#])
+        XCTAssertEqual(turn.phase,.waiting)
+        try send(["type":"function_call","name":"request_user_input","call_id":"b"])
+        try send(["type":"function_call_output","call_id":"b"])
+        try reply("other",0)
+        try reply("a",1)
+        try reply("a",1)
+        XCTAssertEqual(turn.phase,.waiting)
+        try reply("a",0)
+        XCTAssertEqual(turn.phase,.running)
+
+        try send(ask)
+        try send(["type":"function_call_output","call_id":"a","output":#"{"accepted":false}"#])
+        XCTAssertEqual(turn.phase,.running)
+        try send(ask)
+        turn.consume(Data(#"{"timestamp":"2026-12-15T09:01:04Z","type":"event_msg","payload":{"type":"task_complete"}}"#.utf8)[...])
+        try reply("a",0)
+        try reply("a",1)
+        XCTAssertEqual(turn.phase,.done)
+    }
+
     func testHooks() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer {try? FileManager.default.removeItem(at:dir)}
