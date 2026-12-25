@@ -3,16 +3,16 @@
     <channel>
         <title>Pino</title>
         <item>
-            <title>0.5.5</title>
-            <pubDate>Thu, 24 Dec 2026 14:49:57 +0800</pubDate>
-            <sparkle:version>13</sparkle:version>
-            <sparkle:shortVersionString>0.5.5</sparkle:shortVersionString>
+            <title>0.5.6</title>
+            <pubDate>Fri, 25 Dec 2026 10:23:31 +0800</pubDate>
+            <sparkle:version>14</sparkle:version>
+            <sparkle:shortVersionString>0.5.6</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <description><![CDATA[<ul>
-  <li>修复千问办公会话显示为“New session”加时间戳的问题。Pino 现在优先显示千问办公桌面端的会话标题，读取不到时保留原有标题。无需更改设置或授予新权限。</li>
+  <li>修复在千问办公桌面端读过回复后，部分会话仍留在 Pino「已完成 · 未读」列表中的问题。无需更改设置或授予新权限。</li>
 </ul>
 ]]></description>
-            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.5.5.zip" length="3446966" type="application/octet-stream" sparkle:edSignature="yq9nTKS4HrRcJMW+JJmR77l9WcpZo6EkXqrVHSiF2vu43ixQ3VZD6y4OpJYhdbbiGkgPG20S3Y2kpmBp6hVqBw=="/>
+            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.5.6.zip" length="3448081" type="application/octet-stream" sparkle:edSignature="NCjE2SC1itUfvo/1sSZ6yRuCUncAY5q6VEKRENFzuLtNEU9Zh0vyYYfbrUw9sIUvDVqQcQ5WDGcYI4mGxaq+AA=="/>
         </item>
     </channel>
 </rss>
