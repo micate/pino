@@ -203,6 +203,29 @@ final class ReadReceiptTests:XCTestCase {
         a.phase = .running
         XCTAssertEqual(count(),1)
     }
+    func testQwenReadAliasesStayWithinLatestTurn() throws {
+        let path = "QwenWorkCN/data/agents.db"
+        var row = item(.qwenWork)
+        func visible() -> Bool {!ReadReceipts.filter([row],support:home).isEmpty}
+        try sql(path,"""
+        CREATE TABLE sub_chats(id,chat_id,ext);
+        CREATE TABLE app_settings(key,value);
+        INSERT INTO sub_chats VALUES('sub','c','{"engineSessionBindingV1":{"nativeSessionId":"s"}}');
+        INSERT INTO app_settings VALUES('desktop-unread-journal:1','{
+            "chatId":"c","aliases":{"receipt":"p","reply":"p","old":"previous"},
+            "read":["old"],"turns":[
+                {"subChatId":"sub","turnId":"reply","published":{"turnId":"p"},"status":"completed","endedAt":"2023-11-14T22:13:20.542Z"},
+                {"subChatId":"sub","turnId":"old","status":"completed","endedAt":"2023-11-14T22:13:20.000Z"}
+            ]}');
+        """)
+        XCTAssertTrue(visible())
+        try sql(path,"UPDATE app_settings SET value=json_set(value,'$.read[0]','receipt')")
+        XCTAssertFalse(visible())
+        try sql(path,"UPDATE app_settings SET value=json_remove(value,'$.turns[0].published')")
+        XCTAssertFalse(visible())
+        row.date = date.addingTimeInterval(1)
+        XCTAssertTrue(visible())
+    }
     func testQuietBadges() {
         var a = item(.custom)
         XCTAssertTrue(a.showsBadge(at:date.addingTimeInterval(299)))

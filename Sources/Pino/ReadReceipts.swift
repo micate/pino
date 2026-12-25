@@ -39,12 +39,17 @@ enum ReadReceipts {
         WITH journals AS (
             SELECT value AS doc FROM app_settings WHERE key GLOB 'desktop-unread-journal:*'
         )
+        -- Desktop read receipts and completed turns can use different aliases of the same ID.
         SELECT EXISTS(SELECT 1 FROM json_each(j.doc,'$.read') r
-                      WHERE r.value=json_extract(t.value,'$.turnId')),
+                      LEFT JOIN json_each(j.doc,'$.aliases') a ON a.key=r.value
+                      WHERE r.value=json_extract(t.value,'$.turnId')
+                         OR coalesce(a.value,r.value)=coalesce(
+                            json_extract(t.value,'$.published.turnId'),b.value,json_extract(t.value,'$.turnId'))),
                json_extract(t.value,'$.status'),
                (julianday(json_extract(t.value,'$.endedAt'))-2440587.5)*86400.0
         FROM journals j JOIN sub_chats s ON s.chat_id=json_extract(j.doc,'$.chatId')
         JOIN json_each(j.doc,'$.turns') t ON s.id=json_extract(t.value,'$.subChatId')
+        LEFT JOIN json_each(j.doc,'$.aliases') b ON b.key=json_extract(t.value,'$.turnId')
         WHERE json_extract(s.ext,'$.engineSessionBindingV1.nativeSessionId')=?
         ORDER BY 3 DESC LIMIT 1
         """
