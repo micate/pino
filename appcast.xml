@@ -3,16 +3,16 @@
     <channel>
         <title>Pino</title>
         <item>
-            <title>0.5.6</title>
-            <pubDate>Fri, 25 Dec 2026 10:23:31 +0800</pubDate>
-            <sparkle:version>14</sparkle:version>
-            <sparkle:shortVersionString>0.5.6</sparkle:shortVersionString>
+            <title>0.5.7</title>
+            <pubDate>Fri, 25 Dec 2026 17:45:01 +0800</pubDate>
+            <sparkle:version>15</sparkle:version>
+            <sparkle:shortVersionString>0.5.7</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <description><![CDATA[<ul>
-  <li>修复在千问办公桌面端读过回复后，部分会话仍留在 Pino「已完成 · 未读」列表中的问题。无需更改设置或授予新权限。</li>
+  <li>修复新版 Codex 提问后，Pino 仍显示「运行中」的问题。即使 Codex 继续执行任务，未回答的问题也会显示为「待确认」，直到全部答完或本轮任务结束。无需更改设置或授予新权限。</li>
 </ul>
 ]]></description>
-            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.5.6.zip" length="3448081" type="application/octet-stream" sparkle:edSignature="NCjE2SC1itUfvo/1sSZ6yRuCUncAY5q6VEKRENFzuLtNEU9Zh0vyYYfbrUw9sIUvDVqQcQ5WDGcYI4mGxaq+AA=="/>
+            <enclosure url="https://raw.githubusercontent.com/micate/pino/updates/Pino-0.5.7.zip" length="3465832" type="application/octet-stream" sparkle:edSignature="91JhCMMQAs0r58xjij3WTWJ9cu8SuiaHN/stHj0n3WbW+tbmpSeFt+g6m2VTMbrE3uQYlN8TEcQqgwA+RWr3Bg=="/>
         </item>
     </channel>
 </rss>
