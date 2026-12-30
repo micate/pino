@@ -46,7 +46,7 @@ extension Agent {
     var events:[String] {
         switch self {
         case .claude: return ["UserPromptSubmit","PermissionRequest","PostToolUse","Stop","StopFailure","SessionEnd"]
-        case .qoder: return ["UserPromptSubmit","PermissionRequest","PostToolUse","PostToolUseFailure","Stop","SessionEnd"]
+        case .qoder: return ["UserPromptSubmit","PreToolUse","PermissionRequest","PostToolUse","PostToolUseFailure","Stop","SessionEnd"]
         case .qwenWork: return ["UserPromptSubmit","Notification","PostToolUse","PostToolUseFailure","Stop","SessionEnd"]
         case .cursor: return ["beforeSubmitPrompt","stop","sessionEnd"]
         case .copilot: return ["userPromptSubmitted","agentStop","sessionEnd","errorOccurred"]
@@ -137,6 +137,7 @@ extension Hook {
             default:
                 var group:[String:Any] = ["hooks":[["type":"command","command":cmd]]]
                 if event == "Notification" {group["matcher"] = "permission_prompt"}
+                if agent == .qoder && event == "PreToolUse" {group["matcher"] = "AskUserQuestion"}
                 hooks[event] = [group]
             }
         }

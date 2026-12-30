@@ -85,6 +85,24 @@ final class InstallerTests:XCTestCase {
             XCTAssertEqual(try i.object(Data(contentsOf:i.file)) as NSDictionary, expected as NSDictionary)
         }
     }
+    func testRepairOlderQoderHooksAfterClientEdit() throws {
+        let i = Installer(.qoder,home:home)
+        try i.apply(install:true)
+        var hooks = try XCTUnwrap(i.object(i.template)["hooks"] as? Installer.Object)
+        hooks.removeValue(forKey:"PreToolUse")
+        let old = try JSONSerialization.data(withJSONObject:["hooks":hooks])
+        let record = Installer.Receipt(original:nil,installed:old,template:old)
+        try JSONEncoder().encode(record).write(to:i.receipt)
+        hooks["PreToolUse"] = [["matcher":"Read","hooks":[["command":"other"]]]]
+        try JSONSerialization.data(withJSONObject:["hooks":hooks]).write(to:i.file)
+        XCTAssertEqual(i.state(),"修复")
+        try i.apply(install:true)
+        let updated = try XCTUnwrap(i.object(Data(contentsOf:i.file))["hooks"] as? Installer.Object)
+        let groups = try XCTUnwrap(updated["PreToolUse"] as? [Installer.Object])
+        XCTAssertEqual(groups.compactMap{$0["matcher"] as? String},["Read","AskUserQuestion"])
+        XCTAssertEqual(i.state(),"卸载")
+    }
+
     func testRefuseConflicts() throws {
         for agent in [Agent.qoder,.pi] {
             let i = Installer(agent,home:home)

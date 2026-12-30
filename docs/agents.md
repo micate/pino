@@ -16,6 +16,8 @@ dist/Pino.app/Contents/MacOS/Pino --check
 
 ## 各工具的接入配置、备份与修复
 
+Qoder 提问时可能只触发 `PreToolUse`。Pino 只对其中的 `AskUserQuestion` 显示「待确认」，收到该工具的 `PostToolUse` 或 `PostToolUseFailure` 后解除等待。旧版已接入的用户升级后，请在「设置 → Agent」中点 Qoder 的「修复」，再新建会话。如果仍未生效，请重启 Qoder。
+
 先把应用放在固定位置。在「设置 → Agent」点「接入」会备份现有文件并追加 Pino 的配置。点「卸载」移除管理记录中匹配的条目。配置未变时恢复原文件，若宿主改写了 JSON，则保留其他条目与相对顺序，格式可能变化。开关仅控制展示。移动应用后使用「更多 → 重新检查」和「修复」。手工添加的命令、已编辑的 Pi 文件、符号链接或不兼容的配置需要手动核对。
 
 备份和安装记录保存在 ~/Library/Application Support/Pino/Installations，里面可能包含原配置中的敏感信息，请勿分享。卸载后仍保留 .bak 文件。命令行也可用 --install qoder 和 --uninstall qoder，已打开的 Pino 需重启以重新载入命令行修改的展示偏好。

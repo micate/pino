@@ -56,6 +56,10 @@ enum Hook {
                   let session = (agent == .cursor ? e["conversation_id"] : agent == .antigravity ? e["conversationId"] : (e["session_id"] ?? e["sessionId"])) as? String else {return}
             if let root = e["rootConversationId"] as? String, !root.isEmpty, root != session {return}
             id = session
+            if agent == .qoder {
+                let tool = (e["tool_name"] ?? e["toolName"]) as? String
+                if tool == "AskUserQuestion" {request = tool}
+            }
             if agent == .cursor || agent == .antigravity {
                 let parent = agent == .cursor ? "parent_tool_call_id" : "parentConversationId"
                 if let value = e[parent] as? String, !value.isEmpty {return}
@@ -66,6 +70,7 @@ enum Hook {
             case "UserPromptSubmit","beforeSubmitPrompt","userPromptSubmitted","PreInvocation","BeforeAgent": kind = .started
             case "PostToolUse","PostToolUseFailure": kind = .resolved
             case "PermissionRequest": kind = .waiting
+            case "PreToolUse" where request == "AskUserQuestion": kind = .waiting
             case "Notification" where e["notification_type"] as? String == "permission_prompt": kind = .waiting
             case "Stop" where agent == .antigravity:
                 let reason = e["terminationReason"] as? String ?? ""

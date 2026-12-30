@@ -16,6 +16,20 @@ final class SourceTests:XCTestCase {
     }
     private func row(_ agent:Agent) -> Activity? {Hook.read([agent],at:dir)[agent]?.first}
 
+    func testQoderQuestionWithoutPermissionRequest() throws {
+        try send(.qoder,"UserPromptSubmit")
+        try send(.qoder,"PreToolUse",["tool_name":"Bash"])
+        XCTAssertEqual(row(.qoder)?.phase,.running)
+        for end in ["PostToolUse","PostToolUseFailure"] {
+            try send(.qoder,"PreToolUse",["tool_name":"AskUserQuestion"])
+            XCTAssertEqual(row(.qoder)?.phase,.waiting)
+            try send(.qoder,"PostToolUse",["tool_name":"Read"])
+            XCTAssertEqual(row(.qoder)?.phase,.waiting)
+            try send(.qoder,end,["tool_name":"AskUserQuestion"])
+            XCTAssertEqual(row(.qoder)?.phase,.running)
+        }
+    }
+
     func testLocalClients() throws {
         for agent in [Agent.qoder,.qwenWork,.claude] {
             try send(agent,"UserPromptSubmit",["cwd":"/private/Example"])

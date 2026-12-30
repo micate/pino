@@ -39,7 +39,8 @@ struct Installer {
         let prior = before[key] as? Object ?? [:]
         guard let additions = config[key] as? Object,
               var hooks = (root[key] ?? Object()) as? Object else {throw Conflict()}
-        for event in agent.events {
+        // Older receipts may predate newly supported events.
+        for event in additions.keys {
             guard var groups = (hooks[event] ?? [Any]()) as? [Any],
                   let item = (additions[event] as? [NSDictionary])?.first else {throw Conflict()}
             if removing {
