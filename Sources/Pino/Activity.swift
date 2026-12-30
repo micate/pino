@@ -62,9 +62,9 @@ struct Turn {
     private var asyncQuestions = [String:Set<Int>]() // Call ID → unanswered question indices
     private var waiting: Bool { !syncCalls.isEmpty || !asyncQuestions.isEmpty }
     mutating func consume(_ line: Data.SubSequence) {
-        let head = String(decoding:line.prefix(200), as:UTF8.self)
-        guard head.contains("event_msg") || head.contains("function_call") ||
-              (!asyncQuestions.isEmpty && head.contains("message")) else { return }
+        // JSON key order varies. Long arguments can precede the event type.
+        guard line.range(of:Self.eventMarker) != nil || line.range(of:Self.callMarker) != nil ||
+              (!asyncQuestions.isEmpty && line.range(of:Self.messageMarker) != nil) else { return }
         guard let json = try? JSONSerialization.jsonObject(with:Data(line)) as? [String:Any],
               let p = json["payload"] as? [String:Any], let type = p["type"] as? String,
               let iso = json["timestamp"] as? String,
@@ -87,6 +87,10 @@ struct Turn {
         }
         date = time
     }
+
+    private static let eventMarker = Data("event_msg".utf8)
+    private static let callMarker = Data("function_call".utf8)
+    private static let messageMarker = Data("message".utf8)
 
     private mutating func consumeInput(_ type:String, _ payload:[String:Any]) {
         if type == "message", payload["role"] as? String == "user",

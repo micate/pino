@@ -144,6 +144,14 @@ final class PinoTests:XCTestCase {
         XCTAssertEqual(turn.phase,.done)
     }
 
+    func testCodexTypeAfterLongArguments() {
+        var turn = Turn()
+        let padding = String(repeating:" ",count:300)
+        let line = #"{"timestamp":"2026-12-15T09:01:03Z","type":"response_item","payload":{"arguments":"\#(padding){}","name":"request_user_input","call_id":"a","type":"function_call"}}"#
+        turn.consume(Data(line.utf8)[...])
+        XCTAssertEqual(turn.phase,.waiting)
+    }
+
     func testCodexAsyncInput() throws {
         var turn = Turn()
         func send(_ payload:[String:Any]) throws {
